@@ -71,7 +71,8 @@
                 $nomorWaInternasional = preg_replace('/[^0-9]/', '', $nomorWaInternasional);
             @endphp
             <div class="flex items-center gap-2">
-                <span class="{{ $statusColor }} px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-sm">
+                <span
+                    class="{{ $statusColor }} px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-sm">
                     @if($gadai->status === 'aktif')
                         {{ $remainingDays < 0 ? 'WANPRESTASI' : ($remainingDays <= 2 ? 'MENDEKATI JATUH TEMPO' : 'AKTIF') }}
                     @else
@@ -98,7 +99,8 @@
                         </div>
                         <div>
                             <h3 class="text-base font-bold text-primary">Fase 1: Cek Fisik & Identitas</h3>
-                            <p class="text-[11px] text-slate-400 font-medium uppercase tracking-widest">Cocokkan barang asli dengan foto sistem</p>
+                            <p class="text-[11px] text-slate-400 font-medium uppercase tracking-widest">Cocokkan barang asli
+                                dengan foto sistem</p>
                         </div>
                     </div>
 
@@ -121,15 +123,18 @@
                             <div class="grid grid-cols-3 gap-1.5">
                                 <div class="aspect-square rounded-xl overflow-hidden cursor-pointer border-2 border-secondary"
                                     onclick="changeAdminImage('{{ asset('storage/' . $gadai->foto_barang_1) }}', this)">
-                                    <img src="{{ asset('storage/' . $gadai->foto_barang_1) }}" loading="lazy" class="w-full h-full object-cover">
+                                    <img src="{{ asset('storage/' . $gadai->foto_barang_1) }}" loading="lazy"
+                                        class="w-full h-full object-cover">
                                 </div>
                                 <div class="aspect-square rounded-xl overflow-hidden cursor-pointer border-2 border-transparent hover:border-secondary/30 transition"
                                     onclick="changeAdminImage('{{ asset('storage/' . $gadai->foto_barang_2) }}', this)">
-                                    <img src="{{ asset('storage/' . $gadai->foto_barang_2) }}" loading="lazy" class="w-full h-full object-cover">
+                                    <img src="{{ asset('storage/' . $gadai->foto_barang_2) }}" loading="lazy"
+                                        class="w-full h-full object-cover">
                                 </div>
                                 <div class="aspect-square rounded-xl overflow-hidden cursor-pointer border-2 border-transparent hover:border-secondary/30 transition"
                                     onclick="changeAdminImage('{{ asset('storage/' . $gadai->foto_barang_3) }}', this)">
-                                    <img src="{{ asset('storage/' . $gadai->foto_barang_3) }}" loading="lazy" class="w-full h-full object-cover">
+                                    <img src="{{ asset('storage/' . $gadai->foto_barang_3) }}" loading="lazy"
+                                        class="w-full h-full object-cover">
                                 </div>
                             </div>
 
@@ -148,14 +153,14 @@
                             {{-- Foto KTP (klik untuk zoom via lightbox) --}}
                             <div class="aspect-video rounded-2xl overflow-hidden border-2 border-slate-50 bg-slate-100 group cursor-zoom-in"
                                 onclick="openLightbox(this.querySelector('img').src)">
-                                <img src="{{ asset('storage/' . $gadai->foto_ktp) }}"
-                                    loading="lazy"
+                                <img src="{{ asset('storage/' . $gadai->foto_ktp) }}" loading="lazy"
                                     class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                             </div>
                             {{-- Info nasabah (nama & WA dibesarkan) --}}
                             <div class="bg-slate-900 p-3.5 rounded-xl text-white">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center font-bold text-sm">
+                                    <div
+                                        class="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center font-bold text-sm">
                                         {{ substr($gadai->pemilik->nama_lengkap ?? 'N', 0, 1) }}
                                     </div>
                                     <div>
@@ -177,19 +182,23 @@
                         </div>
                         <div>
                             <h3 class="text-base font-bold text-primary">Fase 2: Input Finansial & Pencairan</h3>
-                            <p class="text-[11px] text-slate-400 font-medium uppercase tracking-widest">Penentuan nominal, bunga, dan tenor otomatis</p>
+                            <p class="text-[11px] text-slate-400 font-medium uppercase tracking-widest">Penentuan nominal,
+                                bunga, dan tenor otomatis</p>
                         </div>
                     </div>
 
-                    <form action="{{ route('admin.update', $gadai->id) }}" method="POST" class="space-y-4" id="formFinansial">
+                    <form action="{{ route('admin.update', $gadai->id) }}" method="POST" class="space-y-4"
+                        id="formFinansial">
                         @csrf
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                             {{-- Input Nominal Pinjaman (label dibesarkan) --}}
                             <div class="space-y-2">
-                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-[0.15em]">Nominal Pinjaman (Rp)</label>
+                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-[0.15em]">Nominal
+                                    Pinjaman (Rp)</label>
                                 <div class="relative">
-                                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-black text-sm">Rp</span>
+                                    <span
+                                        class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-black text-sm">Rp</span>
                                     <input type="number" name="nominal_pinjaman" id="nominal_pinjaman"
                                         value="{{ round($gadai->nominal_pinjaman) }}" required
                                         class="w-full bg-slate-50 border-2 border-slate-50 focus:border-secondary focus:bg-white rounded-2xl pl-12 pr-4 py-3 text-base font-black text-primary transition-all outline-none"
@@ -199,18 +208,23 @@
 
                             {{-- Pilih Tenor & Bunga (teks dibesarkan) --}}
                             <div class="space-y-2">
-                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-[0.15em]">Pilih Tenor</label>
+                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-[0.15em]">Pilih
+                                    Tenor</label>
                                 <div class="grid grid-cols-3 gap-2">
                                     {{-- Tombol 1 Minggu --}}
                                     <button type="button" onclick="setTenor(7, 10)"
                                         class="tenor-btn border-2 border-slate-50 bg-slate-50 py-3 rounded-xl flex flex-col items-center justify-center transition-all hover:border-secondary group">
-                                        <span class="text-[11px] font-black text-slate-400 group-hover:text-secondary uppercase">1 MG</span>
+                                        <span
+                                            class="text-[11px] font-black text-slate-400 group-hover:text-secondary uppercase">1
+                                            MG</span>
                                         <span class="text-sm font-black text-primary">10%</span>
                                     </button>
                                     {{-- Tombol 2 Minggu --}}
                                     <button type="button" onclick="setTenor(14, 12)"
                                         class="tenor-btn border-2 border-slate-50 bg-slate-50 py-3 rounded-xl flex flex-col items-center justify-center transition-all hover:border-secondary group">
-                                        <span class="text-[11px] font-black text-slate-400 group-hover:text-secondary uppercase">2 MG</span>
+                                        <span
+                                            class="text-[11px] font-black text-slate-400 group-hover:text-secondary uppercase">2
+                                            MG</span>
                                         <span class="text-sm font-black text-primary">12%</span>
                                     </button>
                                     {{-- Tombol 1 Bulan (default aktif) --}}
@@ -221,13 +235,15 @@
                                     </button>
                                 </div>
                                 {{-- Hidden inputs untuk dikirim ke controller --}}
-                                <input type="hidden" name="persentase_bunga" id="persentase_bunga" value="{{ $gadai->persentase_bunga ?? 15 }}">
+                                <input type="hidden" name="persentase_bunga" id="persentase_bunga"
+                                    value="{{ $gadai->persentase_bunga ?? 15 }}">
                                 <input type="hidden" name="tenor_hari" id="tenor_hari" value="30">
                             </div>
                         </div>
 
                         {{-- Summary Kalkulasi (Live Update via JS) --}}
-                        <div class="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4 relative overflow-hidden">
+                        <div
+                            class="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4 relative overflow-hidden">
                             {{-- Ikon dekoratif latar --}}
                             <div class="absolute right-0 top-0 opacity-5 -translate-y-1/2 translate-x-1/2">
                                 <span class="material-symbols-outlined text-[8rem]">calculate</span>
@@ -235,11 +251,13 @@
 
                             {{-- Display Total Tebus & Jatuh Tempo --}}
                             <div class="space-y-2 relative z-10">
-                                <div class="flex justify-between items-center bg-white/50 p-3 rounded-xl border border-white">
+                                <div
+                                    class="flex justify-between items-center bg-white/50 p-3 rounded-xl border border-white">
                                     <span class="text-xs font-bold text-slate-500 uppercase">Total Tebus</span>
                                     <span class="text-lg font-black text-secondary" id="display_total_tebus">Rp 0</span>
                                 </div>
-                                <div class="flex justify-between items-center bg-white/50 p-3 rounded-xl border border-white">
+                                <div
+                                    class="flex justify-between items-center bg-white/50 p-3 rounded-xl border border-white">
                                     <span class="text-xs font-bold text-slate-500 uppercase">Jatuh Tempo</span>
                                     <span class="text-sm font-black text-slate-900" id="display_jatuh_tempo">-</span>
                                 </div>
@@ -248,17 +266,24 @@
                             {{-- Dropdown Status & Tombol Submit (label dibesarkan) --}}
                             <div class="flex flex-col justify-center gap-2 relative z-10">
                                 <div class="space-y-1.5">
-                                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-[0.15em] ml-1">Pilih Status Transaksi</label>
+                                    <label
+                                        class="text-[11px] font-black text-slate-400 uppercase tracking-[0.15em] ml-1">Pilih
+                                        Status Transaksi</label>
                                     <div class="relative group">
                                         <select name="status" id="status_select" onchange="updateAction()"
                                             class="w-full appearance-none bg-white border-2 border-slate-200 group-hover:border-secondary focus:border-secondary rounded-xl px-4 py-3 text-xs font-black text-primary focus:ring-4 focus:ring-secondary/10 transition-all outline-none pr-10 cursor-pointer shadow-sm">
-                                            <option value="aktif" {{ $gadai->status == 'aktif' ? 'selected' : '' }}>CAIRKAN (Ubah ke Aktif)</option>
-                                            <option value="lunas" {{ $gadai->status == 'lunas' ? 'selected' : '' }}>TEBUS (Ubah ke Lunas)</option>
-                                            <option value="terlelang" {{ $gadai->status == 'terlelang' ? 'selected' : '' }}>LELANG (Ubah ke Terlelang)</option>
-                                            <option value="menunggu" {{ $gadai->status == 'menunggu' ? 'selected' : '' }}>PENDING (Tunda)</option>
+                                            <option value="aktif" {{ $gadai->status == 'aktif' ? 'selected' : '' }}>CAIRKAN
+                                                (Ubah ke Aktif)</option>
+                                            <option value="lunas" {{ $gadai->status == 'lunas' ? 'selected' : '' }}>TEBUS
+                                                (Ubah ke Lunas)</option>
+                                            <option value="terlelang" {{ $gadai->status == 'terlelang' ? 'selected' : '' }}>
+                                                LELANG (Ubah ke Terlelang)</option>
+                                            <option value="menunggu" {{ $gadai->status == 'menunggu' ? 'selected' : '' }}>
+                                                PENDING (Tunda)</option>
                                         </select>
                                         {{-- Ikon panah kustom --}}
-                                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-hover:text-secondary transition-colors">
+                                        <div
+                                            class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-hover:text-secondary transition-colors">
                                             <span class="material-symbols-outlined text-sm">expand_more</span>
                                         </div>
                                     </div>
@@ -289,7 +314,8 @@
 
                     {{-- Judul monitoring (teks dibesarkan sedikit) --}}
                     <h4 class="text-base font-bold mb-1">Fase Monitoring</h4>
-                    <p class="text-[11px] text-white/50 font-medium uppercase tracking-widest mb-4">Security & Audit Control</p>
+                    <p class="text-[11px] text-white/50 font-medium uppercase tracking-widest mb-4">Security & Audit Control
+                    </p>
 
                     <div class="space-y-3">
                         {{-- Kartu Kesehatan Kredit (TANPA buletan putih & TANPA bar biru) --}}
@@ -319,7 +345,8 @@
                 </section>
 
                 {{-- Live Chat: Log Negosiasi / Arsip Chat (teks dibesarkan sedikit) --}}
-                <section class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col h-[380px]">
+                <section
+                    class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col h-[380px]">
                     {{-- Header Chat --}}
                     <div class="p-3 border-b border-slate-50 flex items-center gap-2">
                         <div class="w-8 h-8 bg-secondary/10 rounded-xl flex items-center justify-center">
@@ -327,22 +354,25 @@
                         </div>
                         <div>
                             <h4 class="text-sm font-black tracking-tight">Log Negosiasi</h4>
-                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Arsip Chat Permanen</p>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Arsip Chat Permanen
+                            </p>
                         </div>
                     </div>
 
                     {{-- Area Chat (scrollable) --}}
                     <div class="flex-1 overflow-y-auto p-3 space-y-3 bg-slate-50/30">
                         @forelse($riwayatPesan ?? [] as $pesan)
-                            <div class="flex flex-col {{ optional($pesan)->peran_pengirim === 'admin' ? 'items-end' : 'items-start' }}">
-                                <span class="text-[9px] font-bold {{ optional($pesan)->peran_pengirim === 'admin' ? 'text-slate-400 mr-1' : 'text-blue-600 ml-1' }} mb-0.5 uppercase">
+                            <div
+                                class="flex flex-col {{ optional($pesan)->peran_pengirim === 'admin' ? 'items-end' : 'items-start' }}">
+                                <span
+                                    class="text-[9px] font-bold {{ optional($pesan)->peran_pengirim === 'admin' ? 'text-slate-400 mr-1' : 'text-blue-600 ml-1' }} mb-0.5 uppercase">
                                     {{ optional($pesan)->peran_pengirim === 'admin' ? 'Admin' : (optional($gadai->pemilik)->nama_lengkap ?? 'Nasabah') }}
                                 </span>
-                                <div class="max-w-[85%] {{ optional($pesan)->peran_pengirim === 'admin' ? 'bg-primary text-white rounded-tr-none' : 'bg-white text-slate-800 rounded-tl-none border border-slate-100' }} p-3 rounded-2xl shadow-sm">
+                                <div
+                                    class="max-w-[85%] {{ optional($pesan)->peran_pengirim === 'admin' ? 'bg-primary text-white rounded-tr-none' : 'bg-white text-slate-800 rounded-tl-none border border-slate-100' }} p-3 rounded-2xl shadow-sm">
                                     @if(optional($pesan)->file_gambar)
                                         {{-- Gambar di chat bisa diklik untuk zoom --}}
-                                        <img src="{{ asset('storage/' . optional($pesan)->file_gambar) }}"
-                                            loading="lazy"
+                                        <img src="{{ asset('storage/' . optional($pesan)->file_gambar) }}" loading="lazy"
                                             class="rounded-xl mb-2 max-w-[180px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition"
                                             onclick="openLightbox(this.src)">
                                     @endif
@@ -417,7 +447,7 @@
         }
 
         // Tutup lightbox dengan tombol Escape
-        document.addEventListener('keydown', function(e) {
+        document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') closeLightbox();
         });
 

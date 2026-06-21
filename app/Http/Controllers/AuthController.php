@@ -40,6 +40,9 @@ class AuthController extends Controller
         if (Auth::attempt(['nama_lengkap' => $credentials['nama_lengkap'], 'password' => $credentials['password']])) {
             // Jika berhasil, buat session baru (regenerate) agar aman dari session fixation
             $request->session()->regenerate();
+
+            // Hapus pesan sukses pengajuan gadai setelah login berhasil agar tidak muncul lagi di home page
+            $request->session()->forget('gadai_sukses_info');
             
             // 3. LOGIC REDIRECT: Cek perannya dan lempar ke dashboard yang sesuai
             if (auth()->user()->peran === 'admin') {

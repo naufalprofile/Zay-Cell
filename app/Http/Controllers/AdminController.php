@@ -330,17 +330,26 @@ class AdminController extends Controller
             $isNasabahTyping = true;
         }
 
+        // Helper untuk format bulan Indonesia
+        $bulanIndo = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+            7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+        ];
+
         $pesan = PesanGadai::where('id_pengajuan', $id)
             ->oldest()
             ->get()
-            ->map(function ($p) use ($namaNasabah) {
+            ->map(function ($p) use ($namaNasabah, $bulanIndo) {
+                $tgl = $p->created_at;
+                $waktuFormatted = $tgl->format('H:i') . ' · ' . $tgl->format('d') . ' ' . $bulanIndo[$tgl->format('n')] . ' ' . $tgl->format('Y');
+
                 return [
                     'id'             => $p->id,
                     'isi_pesan'      => $p->isi_pesan,
                     'file_gambar'    => $p->file_gambar ? asset('storage/' . $p->file_gambar) : null,
                     'peran_pengirim' => $p->peran_pengirim,
                     'nama_pengirim'  => $p->peran_pengirim === 'admin' ? 'Admin' : $namaNasabah,
-                    'waktu'          => $p->created_at->format('H:i'),
+                    'waktu'          => $waktuFormatted,
                     'milik_saya'     => $p->id_pengirim == Auth::id(),
                 ];
             });
@@ -382,23 +391,40 @@ class AdminController extends Controller
     {
         $pengguna = Auth::user();
 
+        // [KOMENTAR INDO] Validasi server-side super ketat demi keamanan dari segala ancaman
         $request->validate([
-            'nama_lengkap'  => 'required|string|max:255',
-            'nomor_wa'      => 'required|string|max:15',
-            'password_baru' => 'nullable|string|min:6|max:6',
+            // [KOMENTAR INDO] Nama Lengkap: wajib isi, maksimal 255 karakter, hanya boleh huruf dan spasi
+            'nama_lengkap'  => ['required', 'string', 'max:255', 'regex:/^[\pL\s]+$/u'],
+
+            // [KOMENTAR INDO] Nomor WA: wajib isi, hanya boleh angka (0-9) tanpa huruf/simbol
+            'nomor_wa'      => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
+
+            // [KOMENTAR INDO] Password Baru: opsional, jika diisi harus tepat 6 karakter bebas (huruf/angka/simbol)
+            'password_baru' => ['nullable', 'string', 'size:6'],
+        ], [
+            // [KOMENTAR INDO] Pesan error kustom dalam bahasa Indonesia
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
+            'nama_lengkap.regex'    => 'Nama lengkap hanya boleh berisi huruf dan spasi (tidak boleh angka atau simbol).',
+            'nomor_wa.required'     => 'Nomor WhatsApp wajib diisi.',
+            'nomor_wa.regex'        => 'Nomor WhatsApp hanya boleh berisi angka (tidak boleh huruf atau simbol).',
+            'password_baru.size'     => 'Password baru harus tepat 6 karakter.',
         ]);
 
+        // [KOMENTAR INDO] Simpan nama lengkap dan nomor WhatsApp baru
         $pengguna->nama_lengkap = $request->nama_lengkap;
-        $pengguna->nomor_wa = $request->nomor_wa;
+        $pengguna->nomor_wa     = $request->nomor_wa;
 
+        // [KOMENTAR INDO] Hash password baru menggunakan bcrypt yang sangat aman jika diisi
         if ($request->filled('password_baru')) {
             $pengguna->password = Hash::make($request->password_baru);
         }
 
         $pengguna->save();
 
-        return back()->with('success', 'Pengaturan berhasil diperbarui.');
+        // [KOMENTAR INDO] Redirect kembali dengan toast sukses 'Berhasil menyimpan'
+        return back()->with('success', 'Berhasil menyimpan');
     }
+
 
     // ============================================================
     // DETAIL PENGAJUAN — Halaman verifikasi + input finansial
@@ -437,7 +463,7 @@ class AdminController extends Controller
         ]);
 
         return redirect()->route('admin.dashboard')
-            ->with('success', 'Status gadai #' . $pengajuan->kode_booking . ' berhasil diperbarui.');
+            ->with('success', 'Status gadai #' . $pengajuan->kode_booking . ' berhasil diubah menjadi ' . strtoupper($request->status) . '!');
     }
 
     // ============================================================
@@ -447,12 +473,13 @@ class AdminController extends Controller
     {
         $gadai = PengajuanGadai::findOrFail($id);
 
+        // Validasi input: gambar dibatasi maksimal 900 KB (di bawah 1 MB) agar hemat penyimpanan
         $request->validate([
             'pesan' => 'nullable|string',
-            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:900',
         ]);
 
-        // Pastikan ada pesan atau gambar
+        // Pastikan ada pesan atau gambar yang dikirim
         if (!$request->pesan && !$request->hasFile('gambar')) {
             return response()->json(['error' => 'Pesan atau gambar harus diisi.'], 422);
         }
@@ -470,8 +497,78 @@ class AdminController extends Controller
             'peran_pengirim' => 'admin',
         ]);
 
-        // Reset status mengetik
+        // Reset status mengetik admin setelah mengirim pesan
         $gadai->update(['typing_admin_at' => null]);
+
+        return response()->json(['success' => true]);
+    }
+    // ============================================================
+    // HAPUS GADAI — Admin menghapus data gadai beserta toast sukses
+    // ============================================================
+    public function hapus($id)
+    {
+        $gadai = PengajuanGadai::with('pemilik')->findOrFail($id);
+        $namaBarang = $gadai->deskripsi_barang;
+        $namaNasabah = $gadai->pemilik->nama_lengkap ?? 'Nasabah';
+        
+        $gadai->delete();
+
+        return back()->with('success', 'Barang gadai nasabah telah di hapus beserta data ringkas nya (' . $namaNasabah . ' - ' . $namaBarang . ')');
+    }
+
+    // ============================================================
+    // HAPUS CHAT — Menghapus seluruh riwayat chat untuk pengajuan gadai
+    // ============================================================
+    public function hapusChat($id)
+    {
+        // Temukan pengajuan gadai
+        $gadai = PengajuanGadai::findOrFail($id);
+        
+        // Hapus semua pesan yang terikat pada pengajuan gadai ini
+        PesanGadai::where('id_pengajuan', $id)->delete();
+
+        // Kembalikan ke halaman sebelumnya dengan pesan sukses (toast)
+        return back()->with('success', 'Riwayat chat untuk barang #' . $gadai->kode_booking . ' berhasil dihapus.');
+    }
+
+    // ============================================================
+    // EDIT PESAN — Mengubah isi pesan yang sudah dikirim oleh admin
+    // ============================================================
+    public function editPesan(Request $request, $id)
+    {
+        // Validasi agar isi pesan tidak kosong saat diedit
+        $request->validate([
+            'pesan' => 'required|string|max:1000'
+        ]);
+
+        $pesan = PesanGadai::findOrFail($id);
+
+        // Security Check: Pastikan pengedit adalah admin yang mengirim pesan tersebut
+        if ($pesan->id_pengirim != Auth::id()) {
+            return response()->json(['error' => 'Anda tidak memiliki hak untuk mengedit pesan ini.'], 403);
+        }
+
+        // Update isi pesan
+        $pesan->update([
+            'isi_pesan' => $request->pesan
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
+    // ============================================================
+    // HAPUS PESAN — Menghapus satu pesan di ruang chat (oleh admin)
+    // ============================================================
+    public function hapusPesan($id)
+    {
+        $pesan = PesanGadai::findOrFail($id);
+
+        // Security Check: Hanya admin yang mengirim pesan ini yang bisa menghapusnya
+        if ($pesan->id_pengirim != Auth::id()) {
+            return response()->json(['error' => 'Anda tidak memiliki hak untuk menghapus pesan ini.'], 403);
+        }
+
+        $pesan->delete();
 
         return response()->json(['success' => true]);
     }

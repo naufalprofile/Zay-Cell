@@ -32,7 +32,7 @@
                         </div>
                         <div class="space-y-2">
                             <label class="text-[11px] font-black uppercase tracking-widest text-slate-400">Nomor WhatsApp</label>
-                            <input type="tel" name="nomor_wa" value="{{ Auth::user()->nomor_wa }}" class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500/30 transition-all font-bold text-slate-900 text-sm" placeholder="0812xxxx" required>
+                            <input type="tel" name="nomor_wa" value="{{ Auth::user()->nomor_wa }}" class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500/30 transition-all font-bold text-slate-900 text-sm" placeholder="+6289xxxx" required oninput="this.value = this.value.replace(/[^0-9+]/g, ''); if(this.value.startsWith('0')) this.value = '+62' + this.value.substring(1); if(this.value.startsWith('62')) this.value = '+' + this.value;">
                         </div>
                     </div>
 

@@ -43,7 +43,8 @@
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-2">Nomor WhatsApp Aktif</label>
-                    <input type="text" name="nomor_wa" placeholder="Contoh: 08123456789" value="{{ old('nomor_wa') }}" required
+                    <input type="text" name="nomor_wa" placeholder="Contoh: +6289xxxx" value="{{ old('nomor_wa') }}" required
+                        oninput="this.value = this.value.replace(/[^0-9+]/g, ''); if(this.value.startsWith('0')) this.value = '+62' + this.value.substring(1); if(this.value.startsWith('62')) this.value = '+' + this.value;"
                         class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition">
                 </div>
             </div>

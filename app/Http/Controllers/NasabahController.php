@@ -170,11 +170,20 @@ class NasabahController extends Controller
             $isAdminTyping = true;
         }
 
+        // Helper untuk format bulan Indonesia
+        $bulanIndo = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+            7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+        ];
+
         // Ambil semua pesan terbaru
         $pesan = PesanGadai::where('id_pengajuan', $id)
             ->oldest()
             ->get()
-            ->map(function ($p) use ($namaNasabah) {
+            ->map(function ($p) use ($namaNasabah, $bulanIndo) {
+                $tgl = $p->created_at;
+                $waktuFormatted = $tgl->format('H:i') . ' · ' . $tgl->format('d') . ' ' . $bulanIndo[$tgl->format('n')] . ' ' . $tgl->format('Y');
+
                 // Format data untuk JavaScript
                 return [
                     'id'             => $p->id,
@@ -182,7 +191,7 @@ class NasabahController extends Controller
                     'file_gambar'    => $p->file_gambar ? asset('storage/' . $p->file_gambar) : null,
                     'peran_pengirim' => $p->peran_pengirim,
                     'nama_pengirim'  => $p->peran_pengirim === 'admin' ? 'Admin Zay Cell' : $namaNasabah,
-                    'waktu'          => $p->created_at->format('H:i'),
+                    'waktu'          => $waktuFormatted,
                     'milik_saya'     => $p->id_pengirim == Auth::id(),
                 ];
             });
@@ -214,9 +223,10 @@ class NasabahController extends Controller
     {
         $gadai = PengajuanGadai::where('id_pengguna', Auth::id())->findOrFail($id);
 
+        // Validasi input: gambar dibatasi maksimal 900 KB (di bawah 1 MB) agar hemat kuota internet nasabah
         $request->validate([
             'pesan' => 'nullable|string',
-            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Batas 2MB
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:900',
         ]);
 
         // Pastikan ada salah satu: pesan atau gambar
@@ -266,30 +276,97 @@ class NasabahController extends Controller
     // ============================================================
     // UPDATE PROFIL — Proses update nama, WA, dan password
     // ============================================================
+    // Validasi server-side:
+    // - Nama      : wajib huruf (unicode) & spasi saja
+    // - Nomor WA  : wajib angka saja
+    // - Password  : opsional, tepat 6 karakter jika diisi (bebas karakter)
+    // ============================================================
     public function updateProfil(Request $request)
     {
         $pengguna = Auth::user();
 
-        // Validasi input
+        // [KOMENTAR INDO] Validasi input dengan regex ketat + pesan error Bahasa Indonesia
         $request->validate([
-            'nama_lengkap' => 'required|string|max:255',
-            'nomor_wa'     => 'required|string|max:15',
-            'password_baru' => 'nullable|string|min:6|max:6', // PIN 6 digit (opsional)
+            'nama_lengkap'  => ['required', 'string', 'max:255', 'regex:/^[\pL\s]+$/u'],
+            'nomor_wa'      => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
+            'password_baru' => ['nullable', 'string', 'size:6'],
+        ], [
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
+            'nama_lengkap.regex'    => 'Nama hanya boleh berisi huruf dan spasi.',
+            'nomor_wa.required'     => 'Nomor WhatsApp wajib diisi.',
+            'nomor_wa.regex'        => 'Nomor WhatsApp hanya boleh berisi angka.',
+            'password_baru.size'    => 'Password baru wajib tepat 6 karakter.',
         ]);
 
-        // Update nama dan nomor WA
+        // [KOMENTAR INDO] Update nama dan nomor WA
         $pengguna->nama_lengkap = $request->nama_lengkap;
         $pengguna->nomor_wa = $request->nomor_wa;
 
-        // Update password jika diisi
+        // [KOMENTAR INDO] Update password hanya jika field diisi
         if ($request->filled('password_baru')) {
             $pengguna->password = Hash::make($request->password_baru);
         }
 
         $pengguna->save();
 
-        return back()->with('success', 'Profil berhasil diperbarui.');
+        // [KOMENTAR INDO] Redirect kembali dengan toast sukses
+        return back()->with('success', 'Berhasil disimpan.');
     }
 
+    // ============================================================
+    // HAPUS CHAT — Menghapus seluruh riwayat chat (dari sisi nasabah)
+    // ============================================================
+    public function hapusChat($id)
+    {
+        // Pastikan barang ini milik nasabah yang sedang login
+        $gadai = PengajuanGadai::where('id_pengguna', Auth::id())->findOrFail($id);
+        
+        // Hapus semua pesan di riwayat chat ini
+        PesanGadai::where('id_pengajuan', $id)->delete();
+
+        return back()->with('success', 'Seluruh riwayat percakapan berhasil dihapus.');
+    }
+
+    // ============================================================
+    // EDIT PESAN — Mengubah isi pesan yang sudah dikirim oleh nasabah
+    // ============================================================
+    public function editPesan(Request $request, $id)
+    {
+        // Validasi input pesan
+        $request->validate([
+            'pesan' => 'required|string|max:1000'
+        ]);
+
+        $pesan = PesanGadai::findOrFail($id);
+
+        // Security check: Pastikan pengedit adalah nasabah yang mengirim pesan tersebut
+        if ($pesan->id_pengirim != Auth::id()) {
+            return response()->json(['error' => 'Anda tidak memiliki hak untuk mengedit pesan ini.'], 403);
+        }
+
+        // Simpan perubahan pesan
+        $pesan->update([
+            'isi_pesan' => $request->pesan
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
+    // ============================================================
+    // HAPUS PESAN — Menghapus satu pesan di ruang chat (oleh nasabah)
+    // ============================================================
+    public function hapusPesan($id)
+    {
+        $pesan = PesanGadai::findOrFail($id);
+
+        // Security check: Hanya nasabah yang mengirim pesan ini yang bisa menghapusnya
+        if ($pesan->id_pengirim != Auth::id()) {
+            return response()->json(['error' => 'Anda tidak memiliki hak untuk menghapus pesan ini.'], 403);
+        }
+
+        $pesan->delete();
+
+        return response()->json(['success' => true]);
+    }
 }
 

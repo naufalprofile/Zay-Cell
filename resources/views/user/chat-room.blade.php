@@ -12,62 +12,85 @@ Fitur utama:
 @extends('layouts.nasabah')
 
 @section('content')
-<div class="p-4 md:p-8 max-w-5xl mx-auto space-y-6">
+{{-- [KOMENTAR INDO] Jarak layout dirampingkan (reduce) agar hemat ruang di mobile dan lebih minimalis --}}
+<div class="p-3 md:p-4 max-w-4xl mx-auto space-y-4">
 
     {{-- Breadcrumb Navigasi --}}
-    <div class="flex items-center gap-2 text-sm">
+    <div class="flex items-center gap-2 text-xs">
         <a href="{{ route('user.chat') }}" class="text-slate-400 hover:text-blue-600 transition font-bold flex items-center gap-1">
-            <span class="material-symbols-outlined text-base">arrow_back</span>
+            <span class="material-symbols-outlined text-sm">arrow_back</span>
             Kembali
         </a>
         <span class="text-slate-300">/</span>
         <span class="text-slate-900 font-black">Chat #{{ $gadai->kode_booking }}</span>
     </div>
 
-    {{-- Container Chat --}}
-    <div class="bg-white rounded-[2.5rem] border border-slate-50 shadow-sm overflow-hidden flex flex-col h-[calc(100vh-200px)] min-h-[500px]">
+    {{-- Container Chat: Tinggi diubah menjadi h-[calc(100vh-140px)] agar mentok ke atas dan lebih ringkas --}}
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col h-[calc(100vh-140px)] min-h-[450px]">
 
         {{-- Header Chat --}}
-        <div class="p-5 md:p-6 border-b border-slate-50 bg-slate-50/50 flex items-center justify-between flex-shrink-0">
+        <div class="p-3 md:p-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between flex-shrink-0">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xs">ZC</div>
+                <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xs">ZC</div>
                 <div>
-                    <h4 class="font-bold text-slate-800 text-sm">Customer Service Zay Cell</h4>
-                    <p class="text-[10px] text-green-500 font-bold uppercase tracking-widest">Sedang Online</p>
+                    <h4 class="font-bold text-slate-800 text-xs">Customer Service Zay Cell</h4>
+                    <p class="text-[9px] text-green-500 font-bold uppercase tracking-widest">Sedang Online</p>
                 </div>
             </div>
         </div>
 
         {{-- Area Pesan (di-render oleh JavaScript) --}}
-        <div class="flex-1 overflow-y-auto p-6 md:p-8 space-y-4 scroll-smooth" id="pesanContainer">
+        <div class="flex-1 overflow-y-auto p-4 md:p-6 space-y-3.5 scroll-smooth" id="pesanContainer">
             {{-- Pesan awal di-render dari server (untuk SEO & first load) --}}
             @forelse($riwayatPesan as $pesan)
                 @if($pesan->peran_pengirim === 'nasabah')
                     {{-- Pesan dari Nasabah (Kanan, biru) --}}
-                    <div class="flex flex-col items-end">
+                    <div class="flex flex-col items-end group/msg relative">
                         <span class="text-[9px] font-bold text-slate-400 mb-1 mr-1 uppercase">{{ Auth::user()->nama_lengkap }} (Saya)</span>
-                        <div class="max-w-[80%] bg-blue-600 text-white p-4 rounded-2xl rounded-tr-none shadow-md">
-                            @if($pesan->file_gambar)
-                                <img src="{{ asset('storage/' . $pesan->file_gambar) }}" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">
-                            @endif
-                            @if($pesan->isi_pesan)
-                                <p class="text-sm leading-relaxed">{{ $pesan->isi_pesan }}</p>
-                            @endif
-                            <p class="text-[8px] mt-2 opacity-50 text-right">{{ $pesan->created_at->format('H:i') }}</p>
+                        <div class="flex items-center gap-2 max-w-[85%]">
+                            
+                            {{-- [KOMENTAR INDO] Tombol titik tiga untuk aksi edit pesan yang dikirim oleh nasabah --}}
+                            <div class="relative opacity-0 group-hover/msg:opacity-100 transition-opacity dropdown-msg-container">
+                                <button onclick="toggleMsgDropdown(event, {{ $pesan->id }})" 
+                                        class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 transition focus:outline-none">
+                                    <span class="material-symbols-outlined text-[16px] block">more_vert</span>
+                                </button>
+                                <div id="dropdown-msg-{{ $pesan->id }}" class="hidden absolute right-0 mt-1 w-28 bg-white rounded-lg shadow-lg border border-slate-100 py-1 z-10">
+                                    <button onclick="mulaiEditPesan({{ $pesan->id }}, '{{ addslashes($pesan->isi_pesan) }}')" 
+                                            class="w-full text-left px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-1 transition">
+                                        <span class="material-symbols-outlined text-xs">edit</span> Edit
+                                    </button>
+                                    <button onclick="hapusPesan({{ $pesan->id }})" 
+                                            class="w-full text-left px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-1 transition">
+                                        <span class="material-symbols-outlined text-xs">delete</span> Hapus
+                                    </button>
+                                </div>
+                            </div>
+
+                            {{-- Bubble Pesan --}}
+                            <div id="msg-content-{{ $pesan->id }}" class="bg-blue-600 text-white py-2.5 px-4 rounded-2xl rounded-tr-none shadow-md">
+                                @if($pesan->file_gambar)
+                                    <img src="{{ asset('storage/' . $pesan->file_gambar) }}" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">
+                                @endif
+                                @if($pesan->isi_pesan)
+                                    <p class="text-sm leading-relaxed msg-text">{{ $pesan->isi_pesan }}</p>
+                                @endif
+                                <p class="text-[8px] mt-2 opacity-50 text-right">{{ $pesan->created_at->format('H:i') }} · {{ $pesan->created_at->translatedFormat('d M Y') }}</p>
+                            </div>
                         </div>
                     </div>
                 @else
                     {{-- Pesan dari Admin (Kiri, abu-abu) --}}
                     <div class="flex flex-col items-start">
                         <span class="text-[9px] font-bold text-blue-600 mb-1 ml-1 uppercase">Admin Zay Cell</span>
-                        <div class="max-w-[80%] bg-slate-100 text-slate-800 p-4 rounded-2xl rounded-tl-none border border-slate-200">
+                        <div class="max-w-[85%] bg-slate-100 text-slate-800 py-2.5 px-4 rounded-2xl rounded-tl-none border border-slate-200">
                             @if($pesan->file_gambar)
                                 <img src="{{ asset('storage/' . $pesan->file_gambar) }}" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">
                             @endif
                             @if($pesan->isi_pesan)
                                 <p class="text-sm leading-relaxed font-medium">{{ $pesan->isi_pesan }}</p>
                             @endif
-                            <p class="text-[8px] mt-2 text-slate-400">{{ $pesan->created_at->format('H:i') }}</p>
+                            <p class="text-[8px] mt-2 text-slate-400">{{ $pesan->created_at->format('H:i') }} · {{ $pesan->created_at->translatedFormat('d M Y') }}</p>
                         </div>
                     </div>
                 @endif
@@ -82,7 +105,7 @@ Fitur utama:
             <div id="typingIndicator" class="hidden">
                 <div class="flex flex-col items-start">
                     <span class="text-[9px] font-bold text-blue-600 mb-1 ml-1 uppercase">Admin sedang mengetik</span>
-                    <div class="bg-slate-100 p-3 rounded-2xl rounded-tl-none border border-slate-200 typing-dots">
+                    <div class="bg-slate-100 py-2 px-3.5 rounded-2xl rounded-tl-none border border-slate-200 typing-dots">
                         <span></span><span></span><span></span>
                     </div>
                 </div>
@@ -90,34 +113,44 @@ Fitur utama:
         </div>
 
         {{-- Preview Gambar sebelum Kirim --}}
-        <div id="imagePreviewContainer" class="hidden px-6 py-3 border-t border-slate-50 bg-slate-50/50 flex items-center gap-4">
-            <div class="relative w-20 h-20 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+        <div id="imagePreviewContainer" class="hidden px-4 py-2 border-t border-slate-100 bg-slate-50/50 flex items-center gap-4">
+            <div class="relative w-16 h-16 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
                 <img id="imagePreview" src="" class="w-full h-full object-cover">
                 <button type="button" onclick="cancelImage()" class="absolute top-1 right-1 bg-red-500 text-white rounded-full p-0.5 shadow-md">
-                    <span class="material-symbols-outlined text-[14px]">close</span>
+                    <span class="material-symbols-outlined text-[12px] block">close</span>
                 </button>
             </div>
-            <p class="text-xs text-slate-500 italic">Gambar siap dikirim...</p>
+            <p class="text-[10px] text-slate-500 italic">Gambar siap dikirim (dalam KB)...</p>
         </div>
 
         {{-- Input Area (Kirim Pesan tanpa reload) --}}
-        <div class="p-4 md:p-6 border-t border-slate-50 flex-shrink-0">
-            <form id="formKirimPesan" class="flex items-center gap-3" enctype="multipart/form-data">
+        <div class="p-3 md:p-4 border-t border-slate-100 flex-shrink-0">
+            {{-- [KOMENTAR INDO] Banner Mode Edit yang muncul ketika nasabah sedang mengedit pesan --}}
+            <div id="editModeBanner" class="hidden flex items-center justify-between bg-blue-50 px-4 py-2 border border-blue-100 rounded-2xl text-xs font-bold text-blue-700 mb-2 transition-all">
+                <span class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm">edit</span> Mengedit pesan...
+                </span>
+                <button type="button" onclick="batalEditMode()" class="text-blue-500 hover:text-blue-700 focus:outline-none">
+                    <span class="material-symbols-outlined text-sm block">close</span>
+                </button>
+            </div>
+
+            <form id="formKirimPesan" class="flex items-center gap-2" enctype="multipart/form-data">
                 @csrf
                 {{-- Tombol Lampiran Gambar --}}
-                <button type="button" onclick="document.getElementById('inputGambar').click()" 
-                        class="p-4 text-slate-400 hover:text-blue-600 transition-colors active:scale-95">
-                    <span class="material-symbols-outlined text-2xl">image</span>
+                <button type="button" id="btnLampiran" onclick="document.getElementById('inputGambar').click()" 
+                        class="p-3 text-slate-400 hover:text-blue-600 transition-colors active:scale-95 flex-shrink-0">
+                    <span class="material-symbols-outlined text-xl block">image</span>
                 </button>
                 <input type="file" id="inputGambar" accept="image/*" class="hidden">
 
                 <input type="text" name="pesan" id="inputPesan" autocomplete="off"
                        placeholder="Ketik pesan..."
-                       class="flex-1 bg-slate-50 border-none rounded-2xl px-6 py-4 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition">
+                       class="flex-1 bg-slate-50 border-none rounded-2xl px-5 py-3 text-xs focus:ring-2 focus:ring-blue-500 outline-none transition">
                 
                 <button type="submit" id="btnKirim"
-                        class="p-4 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition shadow-lg shadow-blue-100 active:scale-95">
-                    <span class="material-symbols-outlined text-xl">send</span>
+                        class="p-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition shadow-lg shadow-blue-100 active:scale-95 flex-shrink-0">
+                    <span class="material-symbols-outlined text-lg block">send</span>
                 </button>
             </form>
         </div>
@@ -125,21 +158,21 @@ Fitur utama:
 </div>
 
 <style>
-    /* Animasi Titik-Titik Mengetik */
+    /* [KOMENTAR INDO] Animasi Titik-Titik Mengetik WhatsApp/Telegram Style (Wavy Scale & Pulse) */
     .typing-dots span {
         width: 6px;
         height: 6px;
-        margin: 0 2px;
-        background-color: #94a3b8;
+        margin: 0 1.5px;
+        background-color: #3b82f6;
         border-radius: 50%;
         display: inline-block;
-        animation: typing 1s infinite ease-in-out;
+        animation: typing 1s infinite ease-in-out both;
     }
-    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
-    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
     @keyframes typing {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-5px); }
+        0%, 80%, 100% { transform: scale(0.3); opacity: 0.4; }
+        40% { transform: scale(1); opacity: 1; }
     }
 </style>
 
@@ -153,6 +186,10 @@ Fitur utama:
     let jumlahPesanTerakhir = {{ $riwayatPesan->count() }};
     let fileKompres = null;
     let typingTimer = null;
+
+    // [KOMENTAR INDO] State untuk Fitur Edit Pesan
+    let isEditing = false;
+    let editingMessageId = null;
 
     /**
      * Scroll ke bawah
@@ -176,7 +213,7 @@ Fitur utama:
                     const canvas = document.createElement('canvas');
                     let width = img.width;
                     let height = img.height;
-                    const max = 1200;
+                    const max = 1000; // Ukuran disesuaikan agar hemat KB
                     if (width > max || height > max) {
                         if (width > height) {
                             height *= max / width;
@@ -192,18 +229,35 @@ Fitur utama:
                     ctx.drawImage(img, 0, 0, width, height);
                     canvas.toBlob((blob) => {
                         resolve(new File([blob], file.name.split('.')[0] + '.webp', { type: 'image/webp' }));
-                    }, 'image/webp', 0.7);
+                    }, 'image/webp', 0.6); // Kualitas diturunkan sedikit agar file lebih kecil (KB)
                 };
             };
         });
     }
 
     /**
-     * Preview Gambar
+     * Preview & Validasi Gambar
      */
     document.getElementById('inputGambar').addEventListener('change', async function() {
         if (this.files[0]) {
-            fileKompres = await kompresGambar(this.files[0]);
+            const file = this.files[0];
+            // Batas maksimal file asli sebelum kompresi
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Ukuran file terlalu besar. Maksimal 5MB.');
+                this.value = '';
+                return;
+            }
+            
+            // Proses kompresi gambar
+            fileKompres = await kompresGambar(file);
+            
+            // [KOMENTAR INDO] Validasi file hasil kompresi dipastikan dalam KB (di bawah 900KB)
+            if (fileKompres.size > 900 * 1024) {
+                alert('Hasil kompresi gambar melebihi 900 KB. Silakan gunakan gambar lain yang lebih kecil.');
+                cancelImage();
+                return;
+            }
+
             const reader = new FileReader();
             reader.onload = (e) => {
                 document.getElementById('imagePreview').src = e.target.result;
@@ -234,6 +288,106 @@ Fitur utama:
     });
 
     /**
+     * [KOMENTAR INDO] Mengontrol visibilitas menu dropdown edit pesan
+     */
+    function toggleMsgDropdown(event, id) {
+        event.stopPropagation();
+        event.preventDefault();
+        
+        // Tutup semua dropdown yang lain terlebih dahulu
+        document.querySelectorAll('.dropdown-msg-container div').forEach(el => {
+            if (el.id !== 'dropdown-msg-' + id) {
+                el.classList.add('hidden');
+            }
+        });
+
+        const dropdown = document.getElementById('dropdown-msg-' + id);
+        if (dropdown) {
+            dropdown.classList.toggle('hidden');
+        }
+    }
+
+    /**
+     * [KOMENTAR INDO] Memulai mode Edit Pesan
+     */
+    function mulaiEditPesan(id, text) {
+        isEditing = true;
+        editingMessageId = id;
+
+        // Isi form input dengan teks pesan lama
+        const input = document.getElementById('inputPesan');
+        input.value = text;
+        input.focus();
+
+        // Tampilkan banner Edit Mode
+        document.getElementById('editModeBanner').classList.remove('hidden');
+        
+        // Sembunyikan tombol lampiran gambar karena edit pesan hanya untuk teks
+        document.getElementById('btnLampiran').classList.add('hidden');
+        cancelImage();
+
+        // Tutup dropdown menu
+        const dropdown = document.getElementById('dropdown-msg-' + id);
+        if (dropdown) {
+            dropdown.classList.add('hidden');
+        }
+    }
+
+    /**
+     * [KOMENTAR INDO] Membatalkan mode Edit Pesan
+     */
+    function batalEditMode() {
+        isEditing = false;
+        editingMessageId = null;
+
+        // Kosongkan input pesan
+        document.getElementById('inputPesan').value = '';
+        
+        // Sembunyikan banner & tampilkan kembali tombol lampiran
+        document.getElementById('editModeBanner').classList.add('hidden');
+        document.getElementById('btnLampiran').classList.remove('hidden');
+    }
+
+    // [KOMENTAR INDO] Klik di luar dropdown untuk menutupnya secara otomatis
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.dropdown-msg-container div').forEach(el => {
+            el.classList.add('hidden');
+        });
+    });
+
+    /**
+     * [KOMENTAR INDO] Hapus satu pesan dari bubble chat (hanya pesan milik nasabah sendiri)
+     * Kirim request DELETE ke endpoint hapusPesan lalu hapus dari DOM langsung
+     */
+    function hapusPesan(id) {
+        // Tutup dropdown terlebih dahulu
+        const dropdown = document.getElementById('dropdown-msg-' + id);
+        if (dropdown) dropdown.classList.add('hidden');
+
+        // Kirim request DELETE ke server
+        fetch('/chat/message/' + id, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json'
+            }
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.success) {
+                // Hapus bubble pesan dari DOM langsung tanpa menunggu polling
+                const msgEl = document.getElementById('msg-content-' + id);
+                if (msgEl) msgEl.closest('.flex.flex-col').remove();
+                // Kurangi hitungan pesan agar polling mendeteksi perubahan
+                jumlahPesanTerakhir = Math.max(0, jumlahPesanTerakhir - 1);
+            } else {
+                console.warn('Gagal hapus pesan:', res.error);
+            }
+        })
+        .catch(err => console.log('Hapus pesan error:', err));
+    }
+
+    /**
      * Render Pesan
      */
     function renderPesan(data) {
@@ -244,20 +398,52 @@ Fitur utama:
         let html = '';
         data.pesan.forEach(function(p) {
             if (p.milik_saya) {
-                html += '<div class="flex flex-col items-end">';
+                html += '<div class="flex flex-col items-end group/msg relative">';
                 html += '  <span class="text-[9px] font-bold text-slate-400 mb-1 mr-1 uppercase">' + p.nama_pengirim + ' (Saya)</span>';
-                html += '  <div class="max-w-[80%] bg-blue-600 text-white p-4 rounded-2xl rounded-tr-none shadow-md">';
-                if(p.file_gambar) html += '    <img src="'+p.file_gambar+'" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">';
-                if(p.isi_pesan) html += '    <p class="text-sm leading-relaxed">' + p.isi_pesan + '</p>';
-                html += '    <p class="text-[8px] mt-2 opacity-50 text-right">' + p.waktu + '</p>';
+                html += '  <div class="flex items-center gap-2 max-w-[85%]">';
+                
+                // Escape karakter petik agar aman dalam JavaScript inline button
+                const escapedPesan = p.isi_pesan.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                
+                // Dropdown menu edit pesan (Tampil jika kursor diarahkan ke bubble pesan)
+                html += '    <div class="relative opacity-0 group-hover\/msg:opacity-100 transition-opacity dropdown-msg-container">';
+                html += '      <button onclick="toggleMsgDropdown(event, ' + p.id + ')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 transition focus:outline-none">';
+                html += '        <span class="material-symbols-outlined text-[16px] block">more_vert</span>';
+                html += '      </button>';
+                html += '      <div id="dropdown-msg-' + p.id + '" class="hidden absolute right-0 mt-1 w-28 bg-white rounded-lg shadow-lg border border-slate-100 py-1 z-10">';
+                html += '        <button onclick="mulaiEditPesan(' + p.id + ', \'' + escapedPesan + '\')" class="w-full text-left px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-1 transition">';
+                html += '          <span class="material-symbols-outlined text-xs">edit</span> Edit';
+                html += '        </button>';
+                html += '        <button onclick="hapusPesan(' + p.id + ')" class="w-full text-left px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-1 transition">';
+                html += '          <span class="material-symbols-outlined text-xs">delete</span> Hapus';
+                html += '        </button>';
+                html += '      </div>';
+                html += '    </div>';
+
+                // Bubble Chat
+                html += '    <div id="msg-content-' + p.id + '" class="bg-blue-600 text-white py-2.5 px-4 rounded-2xl rounded-tr-none shadow-md">';
+                if(p.file_gambar) {
+                    html += '    <img src="'+p.file_gambar+'" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">';
+                }
+                if(p.isi_pesan) {
+                    html += '    <p class="text-sm leading-relaxed msg-text">' + p.isi_pesan + '</p>';
+                }
+                html += '      <p class="text-[8px] mt-2 opacity-50 text-right">' + p.waktu + '</p>';
+                html += '    </div>';
+
                 html += '  </div>';
                 html += '</div>';
             } else {
+                // Pesan dari Admin (Kiri, abu-abu)
                 html += '<div class="flex flex-col items-start">';
                 html += '  <span class="text-[9px] font-bold text-blue-600 mb-1 ml-1 uppercase">' + p.nama_pengirim + '</span>';
-                html += '  <div class="max-w-[80%] bg-slate-100 text-slate-800 p-4 rounded-2xl rounded-tl-none border border-slate-200">';
-                if(p.file_gambar) html += '    <img src="'+p.file_gambar+'" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">';
-                if(p.isi_pesan) html += '    <p class="text-sm leading-relaxed font-medium">' + p.isi_pesan + '</p>';
+                html += '  <div class="max-w-[85%] bg-slate-100 text-slate-800 py-2.5 px-4 rounded-2xl rounded-tl-none border border-slate-200">';
+                if(p.file_gambar) {
+                    html += '    <img src="'+p.file_gambar+'" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">';
+                }
+                if(p.isi_pesan) {
+                    html += '    <p class="text-sm leading-relaxed font-medium">' + p.isi_pesan + '</p>';
+                }
                 html += '    <p class="text-[8px] mt-2 text-slate-400">' + p.waktu + '</p>';
                 html += '  </div>';
                 html += '</div>';
@@ -292,7 +478,7 @@ Fitur utama:
     }
 
     /**
-     * Kirim Pesan
+     * Kirim / Edit Pesan
      */
     document.getElementById('formKirimPesan').addEventListener('submit', function(e) {
         e.preventDefault();
@@ -303,25 +489,53 @@ Fitur utama:
         const btn = document.getElementById('btnKirim');
         btn.disabled = true;
 
-        const formData = new FormData();
-        formData.append('pesan', pesan);
-        if (fileKompres) formData.append('gambar', fileKompres);
+        if (isEditing) {
+            // [KOMENTAR INDO] Jika sedang dalam mode Edit, kirim request PATCH ke endpoint edit
+            fetch('/chat/message/' + editingMessageId + '/edit', {
+                method: 'PATCH',
+                headers: { 
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ pesan: pesan })
+            })
+            .then(r => r.json())
+            .then(res => {
+                btn.disabled = false;
+                if (res.success) {
+                    batalEditMode();
+                    pollingPesan();
+                } else {
+                    alert(res.error || 'Gagal mengubah pesan.');
+                }
+            })
+            .catch(err => {
+                console.log('Edit error:', err);
+                btn.disabled = false;
+            });
+        } else {
+            // Kirim pesan baru (POST)
+            const formData = new FormData();
+            formData.append('pesan', pesan);
+            if (fileKompres) formData.append('gambar', fileKompres);
 
-        fetch(urlKirimPesan, {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': csrfToken },
-            body: formData
-        })
-        .then(() => {
-            input.value = '';
-            cancelImage();
-            btn.disabled = false;
-            pollingPesan();
-        })
-        .catch(err => {
-            console.log('Kirim error:', err);
-            btn.disabled = false;
-        });
+            fetch(urlKirimPesan, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrfToken },
+                body: formData
+            })
+            .then(() => {
+                input.value = '';
+                cancelImage();
+                btn.disabled = false;
+                pollingPesan();
+            })
+            .catch(err => {
+                console.log('Kirim error:', err);
+                btn.disabled = false;
+            });
+        }
     });
 
     document.addEventListener('DOMContentLoaded', function() {

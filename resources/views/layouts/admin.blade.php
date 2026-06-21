@@ -175,7 +175,7 @@
         {{-- [KOMENTAR INDO] Jarak space putih dan tombol filter      --}}
         {{-- dihapus untuk kelima halaman di atas agar mentok ke atas. --}}
         {{-- ======================================================== --}}
-        @if(!Request::routeIs(['admin.pinjaman', 'admin.riwayat', 'admin.barang', 'admin.pengaturan', 'admin.chat']))
+        @if(!Request::routeIs(['admin.pinjaman', 'admin.riwayat', 'admin.barang', 'admin.pengaturan', 'admin.chat', 'admin.chat.room', 'admin.detail']))
         <header x-data="{ showSearch: true }" class="sticky top-0 z-10 h-16 w-full bg-slate-50/70 dark:bg-slate-900/70 backdrop-blur-xl flex justify-between items-center px-6 shadow-[0_20px_40px_rgba(9,20,38,0.05)]">
             
             {{-- Kolom pencarian: Hanya muncul di halaman dashboard --}}
@@ -221,6 +221,26 @@
         @yield('content')
 
     </main>
+
+    {{-- Toast Notification --}}
+    @if(session('success'))
+    <div x-data="{ show: true }" 
+         x-show="show" 
+         x-init="setTimeout(() => show = false, 4000)"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-x-8"
+         x-transition:enter-end="opacity-100 translate-x-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-x-0"
+         x-transition:leave-end="opacity-0 translate-x-8"
+         class="fixed top-6 right-6 z-[9999] bg-white border border-slate-100 shadow-xl rounded-xl px-4 py-3 flex items-center gap-3 max-w-sm">
+        <span class="material-symbols-outlined text-emerald-500 text-xl">check_circle</span>
+        <p class="text-[11px] font-bold text-slate-700">{{ session('success') }}</p>
+        <button @click="show = false" class="text-slate-400 hover:text-slate-600 ml-2">
+            <span class="material-symbols-outlined text-sm">close</span>
+        </button>
+    </div>
+    @endif
 
 </body>
 </html>

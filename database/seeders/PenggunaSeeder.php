@@ -17,8 +17,8 @@ class PenggunaSeeder extends Seeder
             ['nomor_wa' => 'admin_zay'], // Username unik
             [
                 'nama_lengkap' => 'Administrator Zay Cell',
-                'password'     => \Illuminate\Support\Facades\Hash::make('123456'), // PIN Default
-                'peran'        => 'admin',
+                'password' => \Illuminate\Support\Facades\Hash::make('123456'), // PIN Default
+                'peran' => 'admin',
             ]
         );
     }

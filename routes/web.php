@@ -60,15 +60,19 @@ Route::prefix('admin')->group(function () {
         // --- Halaman Live Chat Admin (daftar nasabah + filter) ---
         Route::get('/live-chat', [AdminController::class, 'liveChat'])->name('admin.chat');
         Route::get('/live-chat/{id}', [AdminController::class, 'chatRoom'])->name('admin.chat.room');
+        Route::delete('/live-chat/{id}/hapus', [AdminController::class, 'hapusChat'])->name('admin.chat.hapus');
 
         // --- API Polling: Ambil pesan terbaru via JS (JSON response) ---
         Route::get('/chat/{id}/pesan', [AdminController::class, 'ambilPesan'])->name('admin.chat.pesan');
         Route::post('/chat/{id}/typing', [AdminController::class, 'updateTyping'])->name('admin.chat.typing');
+        Route::patch('/chat/message/{id}/edit', [AdminController::class, 'editPesan'])->name('admin.chat.pesan.edit');
+        Route::delete('/chat/message/{id}', [AdminController::class, 'hapusPesan'])->name('admin.chat.pesan.hapus');
 
         // --- Detail & Manajemen Gadai (yang sudah ada) ---
         Route::get('/gadai/{id}', [AdminController::class, 'detail'])->name('admin.detail');
         Route::post('/gadai/{id}/update', [AdminController::class, 'updateStatus'])->name('admin.update');
         Route::post('/gadai/{id}/pesan', [AdminController::class, 'kirimPesan'])->name('admin.pesan');
+        Route::delete('/gadai/{id}', [AdminController::class, 'hapus'])->name('admin.gadai.hapus');
 
         // --- Logout Admin ---
         Route::post('/logout', [AuthController::class, 'logout'])->name('admin.logout');
@@ -95,10 +99,13 @@ Route::middleware(['role:nasabah'])->group(function () {
     // --- Halaman Live Chat Nasabah ---
     Route::get('/live-chat', [NasabahController::class, 'liveChat'])->name('user.chat');
     Route::get('/live-chat/{id}', [NasabahController::class, 'chatRoom'])->name('user.chat.room');
+    Route::delete('/live-chat/{id}/hapus', [NasabahController::class, 'hapusChat'])->name('user.chat.hapus');
 
     // --- API Polling: Ambil pesan terbaru via JS (JSON response) ---
     Route::get('/chat/{id}/pesan', [NasabahController::class, 'ambilPesan'])->name('user.chat.pesan');
     Route::post('/chat/{id}/typing', [NasabahController::class, 'updateTyping'])->name('user.chat.typing');
+    Route::patch('/chat/message/{id}/edit', [NasabahController::class, 'editPesan'])->name('user.chat.pesan.edit');
+    Route::delete('/chat/message/{id}', [NasabahController::class, 'hapusPesan'])->name('user.chat.pesan.hapus');
 
     // --- Halaman Profil & Keamanan ---
     Route::get('/profil', [NasabahController::class, 'profil'])->name('user.profil');

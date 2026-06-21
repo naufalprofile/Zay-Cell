@@ -46,46 +46,120 @@ Badge merah menunjukkan jumlah pesan belum dibaca dari admin.
                     // Menentukan status chat berdasarkan jumlah pesan yang belum dibaca
                     $chatStatus = $gadai->pesan_belum_dibaca > 0 ? 'belum_dibaca' : 'sudah_dibaca';
                 @endphp
-                <a href="{{ route('user.chat.room', $gadai->id) }}"
-                   data-chat-status="{{ $chatStatus }}"
-                   class="chat-item flex items-center gap-4 p-5 md:p-6 hover:bg-blue-50/50 transition-all group">
+                {{-- [KOMENTAR INDO] Baris chat dibungkus dengan div relative yang memiliki class chat-item agar filter JS berfungsi dengan benar --}}
+                <div class="chat-item relative group hover:bg-blue-50/50 transition-all flex items-center justify-between"
+                     data-chat-status="{{ $chatStatus }}"
+                     x-data="{ showDeleteModal: false, showDropdown: false }">
+                    
+                    {{-- Anchor link utama ke ruang chat nasabah --}}
+                    <a href="{{ route('user.chat.room', $gadai->id) }}"
+                       class="flex-1 flex items-center gap-4 p-5 md:p-6 min-w-0">
 
-                    {{-- Foto Barang --}}
-                    <div class="w-14 h-14 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 shadow-sm">
-                        <img src="{{ asset('storage/' . $gadai->foto_barang_1) }}"
-                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                             alt="Barang gadai">
-                    </div>
-
-                    {{-- Info Barang --}}
-                    <div class="flex-1 min-w-0">
-                        <h3 class="text-sm font-black text-slate-900 truncate">{{ $gadai->deskripsi_barang }}</h3>
-                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">#{{ $gadai->kode_booking }}</p>
-                    </div>
-
-                    {{-- Badge Status --}}
-                    @php
-                        $statusBadge = [
-                            'menunggu'  => 'bg-amber-50 text-amber-600',
-                            'negosiasi' => 'bg-purple-50 text-purple-600',
-                            'aktif'     => 'bg-blue-50 text-blue-600',
-                            'lunas'     => 'bg-emerald-50 text-emerald-600',
-                            'terlelang' => 'bg-red-50 text-red-600',
-                        ][$gadai->status] ?? 'bg-slate-50 text-slate-600';
-                    @endphp
-                    <span class="{{ $statusBadge }} px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest hidden md:inline">
-                        {{ strtoupper($gadai->status) }}
-                    </span>
-
-                    {{-- Badge Pesan Belum Dibaca --}}
-                    @if($gadai->pesan_belum_dibaca > 0)
-                        <div class="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 shadow-lg shadow-red-200 animate-pulse">
-                            <span class="text-[10px] font-black text-white">{{ $gadai->pesan_belum_dibaca }}</span>
+                        {{-- Foto Barang --}}
+                        <div class="w-14 h-14 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 shadow-sm">
+                            <img src="{{ asset('storage/' . $gadai->foto_barang_1) }}"
+                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                 alt="Barang gadai">
                         </div>
-                    @else
-                        <span class="material-symbols-outlined text-slate-200 flex-shrink-0">chevron_right</span>
-                    @endif
-                </a>
+
+                        {{-- Info Barang --}}
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-sm font-black text-slate-900 truncate">{{ $gadai->deskripsi_barang }}</h3>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">#{{ $gadai->kode_booking }}</p>
+                        </div>
+
+                        {{-- Badge Status --}}
+                        @php
+                            $statusBadge = [
+                                'menunggu'  => 'bg-amber-50 text-amber-600',
+                                'negosiasi' => 'bg-purple-50 text-purple-600',
+                                'aktif'     => 'bg-blue-50 text-blue-600',
+                                'lunas'     => 'bg-emerald-50 text-emerald-600',
+                                'terlelang' => 'bg-red-50 text-red-600',
+                            ][$gadai->status] ?? 'bg-slate-50 text-slate-600';
+                        @endphp
+                        <span class="{{ $statusBadge }} px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest hidden md:inline flex-shrink-0">
+                            {{ strtoupper($gadai->status) }}
+                        </span>
+
+                        {{-- Badge Pesan Belum Dibaca --}}
+                        @if($gadai->pesan_belum_dibaca > 0)
+                            <div class="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 shadow-lg shadow-red-200 animate-pulse mr-2">
+                                <span class="text-[10px] font-black text-white">{{ $gadai->pesan_belum_dibaca }}</span>
+                            </div>
+                        @endif
+                    </a>
+
+                    {{-- [KOMENTAR INDO] Tombol Tiga Titik Aksi Hapus Chat --}}
+                    <div class="relative px-5 md:px-6 flex-shrink-0 z-10">
+                        <button @click.prevent.stop="showDropdown = !showDropdown" 
+                                class="text-slate-400 hover:text-slate-600 focus:outline-none p-2 rounded-full hover:bg-slate-100 transition active:scale-95">
+                            <span class="material-symbols-outlined text-base block">more_vert</span>
+                        </button>
+                        
+                        {{-- Dropdown Menu --}}
+                        <div x-show="showDropdown" @click.away="showDropdown = false" style="display: none;"
+                             x-transition:enter="transition ease-out duration-100"
+                             x-transition:enter-start="transform opacity-0 scale-95"
+                             x-transition:enter-end="transform opacity-100 scale-100"
+                             class="absolute right-0 mt-1 w-32 bg-white rounded-lg shadow-lg border border-slate-100 py-1 z-20">
+                            <button @click.prevent.stop="showDeleteModal = true; showDropdown = false" 
+                                    class="w-full text-left px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-1.5 transition">
+                                <span class="material-symbols-outlined text-sm">delete</span> Hapus Chat
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- [KOMENTAR INDO] Modal Konfirmasi Hapus Chat --}}
+                    <div x-show="showDeleteModal" style="display: none;"
+                         class="fixed inset-0 z-50 flex items-center justify-center text-left">
+                        <!-- Backdrop gelap diblur -->
+                        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"
+                             x-show="showDeleteModal"
+                             x-transition:enter="ease-out duration-300"
+                             x-transition:enter-start="opacity-0"
+                             x-transition:enter-end="opacity-100"
+                             x-transition:leave="ease-in duration-200"
+                             x-transition:leave-start="opacity-100"
+                             x-transition:leave-end="opacity-0"
+                             @click="showDeleteModal = false"></div>
+                        
+                        <!-- Box Modal -->
+                        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full mx-4 shadow-2xl relative z-50 transform transition-all"
+                             x-show="showDeleteModal"
+                             x-transition:enter="ease-out duration-300"
+                             x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                             x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                             x-transition:leave="ease-in duration-200"
+                             x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                             x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
+                            
+                            <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4 border border-red-100">
+                                <span class="material-symbols-outlined text-3xl">delete_forever</span>
+                            </div>
+                            <h3 class="text-base font-black text-slate-900 text-center mb-1.5">Hapus Riwayat Chat?</h3>
+                            <p class="text-xs text-slate-500 text-center mb-6 leading-relaxed">
+                                Apakah Anda yakin ingin menghapus seluruh riwayat percakapan untuk barang <strong>{{ $gadai->deskripsi_barang }}</strong>? Semua pesan akan terhapus permanen.
+                            </p>
+                            
+                            <div class="flex gap-2">
+                                <button @click="showDeleteModal = false" type="button"
+                                        class="flex-1 px-4 py-2.5 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-200 transition">
+                                    Batal
+                                </button>
+                                <form action="{{ route('user.chat.hapus', $gadai->id) }}" method="POST" class="flex-1">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" 
+                                            class="w-full px-4 py-2.5 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 transition shadow-lg shadow-red-200">
+                                        Ya, Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
             @endforeach
 
             {{-- State Kosong Saat Filter Tidak Menemukan Hasil (Disembunyikan secara default) --}}
