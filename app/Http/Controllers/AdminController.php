@@ -34,13 +34,25 @@ class AdminController extends Controller
         // Query dasar dengan Eager Loading agar cepat
         $query = PengajuanGadai::with('pemilik')->latest();
 
-        // Terapkan filter jika ada parameter status
+        // Terapkan filter status jika ada parameter status
         if ($status) {
             if ($status === 'riwayat') {
                 $query->whereIn('status', ['lunas', 'terlelang']);
             } else {
                 $query->where('status', $status);
             }
+        }
+
+        // Terapkan filter pencarian (cari) berdasarkan deskripsi, kode booking, atau nama nasabah
+        if ($request->has('cari') && $request->cari) {
+            $cari = $request->cari;
+            $query->where(function ($q) use ($cari) {
+                $q->where('deskripsi_barang', 'like', "%{$cari}%")
+                  ->orWhere('kode_booking', 'like', "%{$cari}%")
+                  ->orWhereHas('pemilik', function ($q2) use ($cari) {
+                      $q2->where('nama_lengkap', 'like', "%{$cari}%");
+                  });
+            });
         }
 
         $daftarPengajuan = $query->get();
@@ -66,15 +78,36 @@ class AdminController extends Controller
     // ============================================================
     // RIWAYAT TRANSAKSI — Gadai lunas & terlelang
     // ============================================================
+    // RIWAYAT TRANSAKSI — Gadai lunas & terlelang
+    // ============================================================
+    // RIWAYAT TRANSAKSI — Gadai lunas & terlelang
+    // ============================================================
     public function riwayat(Request $request)
     {
         $query = PengajuanGadai::with('pemilik')->latest();
 
-        // Filter: lunas, terlelang, atau semua riwayat
+        // Filter status: lunas, terlelang, atau semua riwayat
         if ($request->has('filter') && $request->filter !== 'semua') {
             $query->where('status', $request->filter);
         } else {
             $query->whereIn('status', ['lunas', 'terlelang']);
+        }
+
+        // Filter pencarian: deskripsi barang, kode booking, atau nama nasabah
+        if ($request->has('cari') && $request->cari) {
+            $cari = $request->cari;
+            $query->where(function ($q) use ($cari) {
+                $q->where('deskripsi_barang', 'like', "%{$cari}%")
+                  ->orWhere('kode_booking', 'like', "%{$cari}%")
+                  ->orWhereHas('pemilik', function ($q2) use ($cari) {
+                      $q2->where('nama_lengkap', 'like', "%{$cari}%");
+                  });
+            });
+        }
+
+        // Filter tanggal: Hari, Bulan, Tahun (berdasarkan updated_at)
+        if ($request->has('tanggal') && $request->tanggal) {
+            $query->whereDate('updated_at', $request->tanggal);
         }
 
         $daftarRiwayat = $query->get();
@@ -87,6 +120,109 @@ class AdminController extends Controller
             });
 
         return view('admin.riwayat', compact('daftarRiwayat', 'totalPendapatan'));
+    }
+
+    /**
+     * Ekspor Riwayat ke Excel (Format CSV)
+     * ===================================
+     * Mengunduh data riwayat terfilter dalam format .csv yang bisa dibuka di Excel.
+     */
+    public function exportRiwayatExcel(Request $request)
+    {
+        $query = PengajuanGadai::with('pemilik')->latest();
+
+        // Samakan filter dengan halaman riwayat
+        if ($request->has('filter') && $request->filter !== 'semua') {
+            $query->where('status', $request->filter);
+        } else {
+            $query->whereIn('status', ['lunas', 'terlelang']);
+        }
+
+        if ($request->has('cari') && $request->cari) {
+            $cari = $request->cari;
+            $query->where(function ($q) use ($cari) {
+                $q->where('deskripsi_barang', 'like', "%{$cari}%")
+                  ->orWhere('kode_booking', 'like', "%{$cari}%")
+                  ->orWhereHas('pemilik', function ($q2) use ($cari) {
+                      $q2->where('nama_lengkap', 'like', "%{$cari}%");
+                  });
+            });
+        }
+
+        // Samakan filter tanggal
+        if ($request->has('tanggal') && $request->tanggal) {
+            $query->whereDate('updated_at', $request->tanggal);
+        }
+
+        $data = $query->get();
+        $fileName = 'Riwayat_Transaksi_Zay_Cell_' . date('Ymd_His') . '.csv';
+
+        // Header kolom CSV
+        $headers = [
+            "Content-type"        => "text/csv",
+            "Content-Disposition" => "attachment; filename=$fileName",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0"
+        ];
+
+        $columns = ['Tanggal', 'Nasabah', 'Barang', 'Booking ID', 'Pinjaman', 'Bunga (%)', 'Status'];
+
+        $callback = function() use($data, $columns) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, $columns);
+
+            foreach ($data as $item) {
+                fputcsv($file, [
+                    $item->updated_at->format('d/m/Y'),
+                    $item->pemilik->nama_lengkap ?? '-',
+                    $item->deskripsi_barang,
+                    '#' . $item->kode_booking,
+                    'Rp ' . number_format($item->nominal_pinjaman, 0, ',', '.'),
+                    $item->persentase_bunga . '%',
+                    strtoupper($item->status)
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Ekspor Riwayat ke PDF (Print View)
+     * =================================
+     * Membuka halaman khusus laporan yang siap dicetak.
+     */
+    public function exportRiwayatPdf(Request $request)
+    {
+        $query = PengajuanGadai::with('pemilik')->latest();
+
+        // Samakan filter dengan halaman riwayat
+        if ($request->has('filter') && $request->filter !== 'semua') {
+            $query->where('status', $request->filter);
+        } else {
+            $query->whereIn('status', ['lunas', 'terlelang']);
+        }
+
+        if ($request->has('cari') && $request->cari) {
+            $cari = $request->cari;
+            $query->where(function ($q) use ($cari) {
+                $q->where('deskripsi_barang', 'like', "%{$cari}%")
+                  ->orWhere('kode_booking', 'like', "%{$cari}%")
+                  ->orWhereHas('pemilik', function ($q2) use ($cari) {
+                      $q2->where('nama_lengkap', 'like', "%{$cari}%");
+                  });
+            });
+        }
+
+        // Samakan filter tanggal
+        if ($request->has('tanggal') && $request->tanggal) {
+            $query->whereDate('updated_at', $request->tanggal);
+        }
+
+        $daftarRiwayat = $query->get();
+        return view('admin.print-riwayat', compact('daftarRiwayat'));
     }
 
     // ============================================================

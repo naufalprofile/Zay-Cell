@@ -47,6 +47,8 @@ Route::prefix('admin')->group(function () {
 
         // --- Halaman Riwayat Transaksi (lunas & terlelang) ---
         Route::get('/riwayat', [AdminController::class, 'riwayat'])->name('admin.riwayat');
+        Route::get('/riwayat/excel', [AdminController::class, 'exportRiwayatExcel'])->name('admin.riwayat.excel');
+        Route::get('/riwayat/pdf', [AdminController::class, 'exportRiwayatPdf'])->name('admin.riwayat.pdf');
 
         // --- Halaman Seluruh Barang Gadai (semua status, filter lengkap) ---
         Route::get('/barang-gadai', [AdminController::class, 'barangGadai'])->name('admin.barang');
@@ -83,8 +85,12 @@ Route::middleware(['role:nasabah'])->group(function () {
     // --- Halaman Barang Gadai Saya (filter status) ---
     Route::get('/barang-gadai', [NasabahController::class, 'barangGadai'])->name('user.barang');
 
+    // --- Halaman Form Ajukan Gadai Baru ---
+    Route::get('/ajukan-gadai', [NasabahController::class, 'ajukanGadai'])->name('user.gadai.buat');
+
     // --- Halaman Tagihan & Jatuh Tempo ---
     Route::get('/tagihan', [NasabahController::class, 'tagihan'])->name('user.tagihan');
+    Route::get('/tagihan/{id}/pdf', [NasabahController::class, 'cetakPdf'])->name('user.tagihan.pdf');
 
     // --- Halaman Live Chat Nasabah ---
     Route::get('/live-chat', [NasabahController::class, 'liveChat'])->name('user.chat');

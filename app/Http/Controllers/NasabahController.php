@@ -36,6 +36,14 @@ class NasabahController extends Controller
     }
 
     // ============================================================
+    // AJUKAN GADAI BARU — Halaman form pengajuan
+    // ============================================================
+    public function ajukanGadai()
+    {
+        return view('user.ajukan-gadai');
+    }
+
+    // ============================================================
     // BARANG GADAI SAYA — Daftar barang + filter status
     // ============================================================
     public function barangGadai(Request $request)
@@ -50,25 +58,60 @@ class NasabahController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Terapkan fitur search jika ada
+        if ($request->has('search') && $request->search != '') {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('kode_booking', 'like', "%{$search}%")
+                  ->orWhere('deskripsi_barang', 'like', "%{$search}%");
+            });
+        }
+
         $daftarGadai = $query->get();
 
         return view('user.barang-gadai', compact('daftarGadai'));
     }
 
     // ============================================================
-    // TAGIHAN & JATUH TEMPO — Pinjaman aktif + indikator warna
+    // TAGIHAN & JATUH TEMPO — Pinjaman aktif + indikator warna + filter
     // ============================================================
-    public function tagihan()
+    public function tagihan(Request $request)
     {
         $id_pengguna = Auth::id();
 
         // Ambil hanya gadai yang statusnya 'aktif' (sedang berjalan)
-        $daftarTagihan = PengajuanGadai::where('id_pengguna', $id_pengguna)
+        $query = PengajuanGadai::where('id_pengguna', $id_pengguna)
             ->where('status', 'aktif')
-            ->orderBy('tanggal_jatuh_tempo', 'asc') // Urutkan yang paling dekat jatuh tempo
-            ->get();
+            ->orderBy('tanggal_jatuh_tempo', 'asc'); // Urutkan yang paling dekat jatuh tempo
+
+        // Filter berdasarkan pencarian nama barang atau kode booking
+        if ($request->has('search') && $request->search != '') {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('kode_booking', 'like', "%{$search}%")
+                  ->orWhere('deskripsi_barang', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter berdasarkan tanggal jatuh tempo
+        if ($request->has('tanggal') && $request->tanggal != '') {
+            $query->whereDate('tanggal_jatuh_tempo', $request->tanggal);
+        }
+
+        $daftarTagihan = $query->get();
 
         return view('user.tagihan', compact('daftarTagihan'));
+    }
+
+    // ============================================================
+    // CETAK BUKTI TRANSAKSI (PDF) — Cetak tanda terima per tagihan
+    // ============================================================
+    public function cetakPdf($id)
+    {
+        // Pastikan barang ini milik nasabah yang sedang login
+        $tagihan = PengajuanGadai::where('id_pengguna', Auth::id())->findOrFail($id);
+
+        return view('user.pdf-transaksi', compact('tagihan'));
     }
 
     // ============================================================

@@ -9,8 +9,7 @@ use Illuminate\Support\Facades\Schema;
  * Tabel ini menggantikan tabel 'users' bawaan Laravel agar sesuai dengan
  * standar penamaan Bahasa Indonesia di sistem Zay Cell.
  */
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Jalankan migrasi untuk membuat tabel.
      */

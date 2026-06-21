@@ -92,7 +92,7 @@
                         </h3>
                         <span class="text-xs font-bold text-white/50">Total Selamanya</span>
                     </div>
-                    <a href="/#ajukan"
+                    <a href="{{ route('user.gadai.buat') }}"
                         class="mt-6 text-xs font-bold text-white flex items-center gap-1 hover:gap-3 transition-all">
                         Gadai Barang Lagi <span class="material-symbols-outlined text-sm">arrow_forward</span>
                     </a>
@@ -113,7 +113,12 @@
                         Data</span>
                 </div>
 
-                @if($daftarGadai->isEmpty())
+                @php
+                    // [KOMENTAR INDO] Filter data agar barang dengan status 'lunas' tidak ditampilkan di pengajuan terbaru
+                    $pengajuanTerbaru = $daftarGadai->where('status', '!=', 'lunas');
+                @endphp
+
+                @if($pengajuanTerbaru->isEmpty())
                     <div class="py-12 text-center space-y-4">
                         <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto">
                             <span class="material-symbols-outlined text-slate-200 text-4xl">inventory_2</span>
@@ -132,8 +137,9 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-50">
-                                @foreach($daftarGadai as $gadai)
-                                    <tr class="group hover:bg-slate-50/50 transition-all">
+                                @foreach($pengajuanTerbaru as $gadai)
+                                    {{-- [KOMENTAR INDO] Tambahkan class 'gadai-row' dan 'data-search' untuk fitur pencarian JS --}}
+                                    <tr class="gadai-row group hover:bg-slate-50/50 transition-all" data-search="{{ $gadai->deskripsi_barang }} {{ $gadai->kode_booking }} {{ $gadai->status }}">
                                         <td class="py-6 px-4">
                                             <div class="flex items-center gap-4">
                                                 <div
@@ -233,4 +239,32 @@
             </div>
         </section>
     </div>
+
+    {{-- [KOMENTAR INDO] Script Vanilla JS untuk pencarian instan (real-time) di list Pengajuan Terbaru --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ambil elemen input pencarian dari header layout nasabah
+            const searchInput = document.getElementById('globalSearchInput');
+            // Ambil semua baris tabel yang memiliki class gadai-row
+            const rows = document.querySelectorAll('.gadai-row');
+
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const query = e.target.value.toLowerCase();
+                    
+                    rows.forEach(row => {
+                        // Ambil semua teks target pencarian dari atribut data-search
+                        const text = row.getAttribute('data-search').toLowerCase();
+                        
+                        // Cek kecocokan teks
+                        if (text.includes(query)) {
+                            row.style.display = ''; // Munculkan
+                        } else {
+                            row.style.display = 'none'; // Sembunyikan
+                        }
+                    });
+                });
+            }
+        });
+    </script>
 @endsection

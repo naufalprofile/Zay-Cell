@@ -10,10 +10,19 @@ Badge merah menunjukkan jumlah pesan belum dibaca dari admin.
 @section('content')
 <div class="p-4 md:p-8 space-y-8 max-w-7xl mx-auto">
 
-    {{-- Header Halaman --}}
-    <header>
-        <h2 class="text-3xl font-black text-slate-900 tracking-tighter">Live Chat</h2>
-        <p class="text-sm text-slate-500 font-medium">Diskusikan taksiran harga dan negosiasi dengan Admin Zay Cell.</p>
+    {{-- Header Halaman & Filter --}}
+    <header class="flex flex-col md:flex-row md:items-start md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-3xl font-black text-slate-900 tracking-tighter">Live Chat</h2>
+            <p class="text-sm text-slate-500 font-medium">Diskusikan taksiran harga dan negosiasi dengan Admin Zay Cell.</p>
+        </div>
+        
+        {{-- Tombol Filter Status Chat --}}
+        <div class="flex flex-wrap items-center gap-2" id="chatFilterContainer">
+            <button data-filter="semua" class="filter-btn px-5 py-2.5 bg-blue-600 text-white font-bold text-sm rounded-xl shadow-sm transition">Semua</button>
+            <button data-filter="belum_dibaca" class="filter-btn px-5 py-2.5 bg-white border border-slate-100 text-slate-500 font-semibold text-sm rounded-xl shadow-sm hover:bg-slate-50 transition">Belum Dibaca</button>
+            <button data-filter="sudah_dibaca" class="filter-btn px-5 py-2.5 bg-white border border-slate-100 text-slate-500 font-semibold text-sm rounded-xl shadow-sm hover:bg-slate-50 transition">Sudah Dibaca</button>
+        </div>
     </header>
 
     @if($daftarGadai->isEmpty())
@@ -33,8 +42,13 @@ Badge merah menunjukkan jumlah pesan belum dibaca dari admin.
         {{-- Daftar Chat per Barang --}}
         <div class="bg-white rounded-[2.5rem] border border-slate-50 shadow-sm overflow-hidden divide-y divide-slate-50">
             @foreach($daftarGadai as $gadai)
+                @php
+                    // Menentukan status chat berdasarkan jumlah pesan yang belum dibaca
+                    $chatStatus = $gadai->pesan_belum_dibaca > 0 ? 'belum_dibaca' : 'sudah_dibaca';
+                @endphp
                 <a href="{{ route('user.chat.room', $gadai->id) }}"
-                   class="flex items-center gap-4 p-5 md:p-6 hover:bg-blue-50/50 transition-all group">
+                   data-chat-status="{{ $chatStatus }}"
+                   class="chat-item flex items-center gap-4 p-5 md:p-6 hover:bg-blue-50/50 transition-all group">
 
                     {{-- Foto Barang --}}
                     <div class="w-14 h-14 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 shadow-sm">
@@ -73,7 +87,58 @@ Badge merah menunjukkan jumlah pesan belum dibaca dari admin.
                     @endif
                 </a>
             @endforeach
+
+            {{-- State Kosong Saat Filter Tidak Menemukan Hasil (Disembunyikan secara default) --}}
+            <div id="emptyFilterState" class="hidden p-16 text-center">
+                <p class="text-sm text-slate-400 font-medium">Tidak ada percakapan ditemukan untuk filter ini.</p>
+            </div>
         </div>
     @endif
 </div>
+
+{{-- Script JS untuk logika filter chat instan --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const chatItems = document.querySelectorAll('.chat-item');
+        const emptyFilterState = document.getElementById('emptyFilterState'); // Elemen state kosong filter
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 1. Reset tampilan semua tombol filter (kembali ke abu-abu putih)
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-blue-600', 'text-white');
+                    b.classList.add('bg-white', 'text-slate-500');
+                });
+                
+                // 2. Beri styling aktif (biru) pada tombol yang di-klik
+                this.classList.remove('bg-white', 'text-slate-500');
+                this.classList.add('bg-blue-600', 'text-white');
+
+                // 3. Terapkan logika filtering ke daftar item chat
+                const filterValue = this.getAttribute('data-filter');
+                let visibleCount = 0; // Counter untuk chat yang ditampilkan
+
+                chatItems.forEach(item => {
+                    // Tampilkan item jika filternya "semua" ATAU status chat cocok dengan tombol
+                    if (filterValue === 'semua' || item.getAttribute('data-chat-status') === filterValue) {
+                        item.style.display = 'flex';
+                        visibleCount++; // Tambahkan ke counter jika ditampilkan
+                    } else {
+                        item.style.display = 'none'; // Sembunyikan item yang tidak sesuai
+                    }
+                });
+
+                // 4. Tampilkan atau sembunyikan state kosong jika tidak ada chat yang sesuai
+                if (emptyFilterState) {
+                    if (visibleCount === 0) {
+                        emptyFilterState.classList.remove('hidden'); // Tampilkan pesan kosong
+                    } else {
+                        emptyFilterState.classList.add('hidden'); // Sembunyikan pesan kosong
+                    }
+                }
+            });
+        });
+    });
+</script>
 @endsection

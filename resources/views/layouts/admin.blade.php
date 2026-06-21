@@ -113,6 +113,38 @@
             background: rgba(255, 255, 255, 0.7);
             backdrop-filter: blur(12px);
         }
+
+        /* 
+         * [KOMENTAR INDO] 
+         * Kode CSS ini ditambahkan untuk merampingkan (reduce) seluruh elemen 
+         * (padding, margin, gap, dan ukuran teks) secara global khusus di perangkat mobile.
+         * Tujuannya agar tampilan dashboard (semua halaman) menjadi jauh lebih rapi, padat, 
+         * dan responsif di layar kecil tanpa harus merubah satu per satu struktur kode class 
+         * Tailwind di dalam setiap file view (clean and reusable).
+         */
+        @media (max-width: 767px) {
+            /* Kurangi ukuran padding dan gap yang terlalu besar menjadi lebih ramping */
+            .p-4, .p-5, .p-6, .p-8, .p-10, .p-12, .p-16 { padding: 1rem !important; }
+            .px-4, .px-6, .px-8, .px-10 { padding-left: 1rem !important; padding-right: 1rem !important; }
+            .py-4, .py-6, .py-8, .py-10 { padding-top: 1rem !important; padding-bottom: 1rem !important; }
+            .gap-4, .gap-6, .gap-8 { gap: 1rem !important; }
+            
+            /* Kurangi jarak margin vertikal antar elemen */
+            .space-y-6 > :not([hidden]) ~ :not([hidden]),
+            .space-y-8 > :not([hidden]) ~ :not([hidden]) {
+                --tw-space-y-reverse: 0;
+                margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse))) !important;
+                margin-bottom: calc(1rem * var(--tw-space-y-reverse)) !important;
+            }
+            
+            /* Rampingkan ukuran judul (heading) agar tidak memakan terlalu banyak ruang di mobile */
+            .text-2xl { font-size: 1.25rem !important; line-height: 1.75rem !important; }
+            .text-3xl { font-size: 1.5rem !important; line-height: 2rem !important; }
+            .text-4xl { font-size: 1.875rem !important; line-height: 2.25rem !important; }
+            
+            /* Rampingkan radius sudut (rounded) yang terlalu membulat di layar kecil */
+            .rounded-\[2rem\], .rounded-\[2\.5rem\] { border-radius: 1.25rem !important; }
+        }
     </style>
 </head>
 
@@ -127,46 +159,61 @@
     <x-sidebar type="admin" />
 
     {{-- ============================================================ --}}
-    {{-- AREA KONTEN UTAMA (scrollable)                               --}}
+    {{-- AREA KONTEN UTAMA (scrollable): Diberi gradasi halus untuk membedakan secara kontras dari sidebar kiri --}}
     {{-- ============================================================ --}}
-    <main class="flex-1 h-screen overflow-y-auto relative">
+    <main class="flex-1 h-screen overflow-y-auto relative bg-gradient-to-tr from-slate-50/50 via-white to-slate-100/30 dark:from-slate-950 dark:via-slate-900/20 dark:to-slate-950">
 
         {{-- ======================================================== --}}
-        {{-- TOP HEADER BAR: Search, Notifikasi, Filter               --}}
-        {{-- Sticky di atas agar selalu terlihat saat scroll           --}}
+        {{-- TOP HEADER BAR: Search & Filter                          --}}
+        {{-- Menggunakan Alpine.js untuk logika toggle pencarian      --}}
+        {{-- Dihidupkan hanya di halaman selain:                      --}}
+        {{-- - Pinjaman Aktif (admin.pinjaman)                         --}}
+        {{-- - Riwayat Transaksi (admin.riwayat)                      --}}
+        {{-- - Barang Gadai (admin.barang)                            --}}
+        {{-- - Pengaturan (admin.pengaturan)                          --}}
+        {{-- - Live Chat (admin.chat)                                 --}}
+        {{-- [KOMENTAR INDO] Jarak space putih dan tombol filter      --}}
+        {{-- dihapus untuk kelima halaman di atas agar mentok ke atas. --}}
         {{-- ======================================================== --}}
-        <header class="sticky top-0 z-10 h-16 w-full bg-slate-50/70 dark:bg-slate-900/70 backdrop-blur-xl flex justify-between items-center px-6 shadow-[0_20px_40px_rgba(9,20,38,0.05)]">
-            {{-- Kolom pencarian --}}
+        @if(!Request::routeIs(['admin.pinjaman', 'admin.riwayat', 'admin.barang', 'admin.pengaturan', 'admin.chat']))
+        <header x-data="{ showSearch: true }" class="sticky top-0 z-10 h-16 w-full bg-slate-50/70 dark:bg-slate-900/70 backdrop-blur-xl flex justify-between items-center px-6 shadow-[0_20px_40px_rgba(9,20,38,0.05)]">
+            
+            {{-- Kolom pencarian: Hanya muncul di halaman dashboard --}}
             <div class="flex items-center gap-4 flex-1 max-w-xl">
-                <div class="relative w-full">
-                    <!-- Ikon search di dalam input -->
-                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-primary-container">search</span>
-                    <input
-                        class="w-full pl-12 pr-4 py-2.5 bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-secondary/30 transition-all text-sm"
-                        placeholder="Cari agunan, ID pinjaman, atau pelanggan..."
-                        type="text"
-                    >
+                @if(Request::routeIs('admin.dashboard'))
+                <div x-show="showSearch" 
+                     x-transition:enter="transition ease-out duration-200"
+                     x-transition:enter-start="opacity-0 -translate-x-4"
+                     x-transition:enter-end="opacity-100 translate-x-0"
+                     class="relative w-full">
+                    
+                    {{-- Form pencarian untuk memproses filter di backend --}}
+                    <form action="{{ route('admin.dashboard') }}" method="GET">
+                        <!-- Ikon search di dalam input -->
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-primary-container">search</span>
+                        <input
+                            name="cari"
+                            value="{{ request('cari') }}"
+                            class="w-full pl-12 pr-4 py-2.5 bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-secondary/30 transition-all text-sm"
+                            placeholder="Cari agunan, ID pinjaman, atau pelanggan..."
+                            type="text"
+                        >
+                    </form>
                 </div>
+                @endif
             </div>
 
-            {{-- Tombol-tombol aksi: notifikasi & filter --}}
+            {{-- Tombol aksi: Filter (Pencarian disembunyikan saat diklik) --}}
             <div class="flex items-center gap-6">
-                <!-- Tombol Notifikasi (ada badge merah) -->
-                <button class="relative p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-all">
-                    <span class="material-symbols-outlined">notifications</span>
-                    <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
-                </button>
-
-                <!-- Garis pemisah vertikal -->
-                <div class="h-8 w-px bg-slate-200"></div>
-
-                <!-- Tombol Filter -->
-                <button class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-all">
-                    <span class="material-symbols-outlined text-secondary">filter_list</span>
-                    <span class="text-sm font-semibold text-slate-700">Filter</span>
+                <!-- Tombol Filter: Toggle visibilitas bar pencarian -->
+                <button @click="showSearch = !showSearch" 
+                        class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-all">
+                    <span class="material-symbols-outlined text-secondary" :class="!showSearch ? 'rotate-180' : ''">filter_list</span>
+                    <span class="text-sm font-semibold text-slate-700" x-text="showSearch ? 'Filter' : 'Tampilkan Cari'">Filter</span>
                 </button>
             </div>
         </header>
+        @endif
 
         {{-- ======================================================== --}}
         {{-- AREA KONTEN HALAMAN (di-inject dari child view)           --}}
