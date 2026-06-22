@@ -5,9 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bukti Transaksi - #{{ $tagihan->kode_booking }}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 
+        [KOMENTAR INDO] 
+        Menggunakan Laravel Vite untuk memuat file CSS dan JS lokal hasil kompilasi.
+        Ini menggantikan script CDN lama agar pencetakan bukti transaksi berjalan 
+        lebih cepat dan tidak membutuhkan koneksi internet eksternal untuk CDN.
+    -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
     <style>
         body {
             font-family: 'Inter', sans-serif;

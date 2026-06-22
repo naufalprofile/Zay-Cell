@@ -1,3 +1,10 @@
+/* 
+   [KOMENTAR INDO] 
+   Mengimpor library ikon Material Symbols secara lokal dari node_modules.
+   Ini menghilangkan ketergantungan CDN Google Font untuk ikon.
+*/
+@import 'material-symbols/outlined.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

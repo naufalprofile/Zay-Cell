@@ -37,6 +37,25 @@ class LayananWhatsApp
     }
 
     /**
+     * Mengirim pesan link reset password/PIN ke WhatsApp nasabah.
+     * 
+     * [KOMENTAR INDO]
+     * Method ini digunakan untuk mengirim notifikasi instruksi reset PIN 
+     * langsung ke nomor WhatsApp nasabah yang melakukan request lupa PIN.
+     */
+    public function kirimPesanReset($nomor, $nama, $link)
+    {
+        $pesan = "Halo *{$nama}*!\n\n";
+        $pesan .= "Kami menerima permintaan untuk mereset PIN Zay Cell Anda.\n";
+        $pesan .= "Silakan klik link berikut untuk mereset PIN Anda:\n";
+        $pesan .= "{$link}\n\n";
+        $pesan .= "Jika Anda tidak meminta ini, abaikan pesan ini.\n";
+        $pesan .= "-- Zay Cell Pawn System --";
+
+        return $this->kirim($nomor, $pesan);
+    }
+
+    /**
      * Fungsi internal untuk mengeksekusi request ke pihak ketiga.
      */
     protected function kirim($nomor, $pesan)

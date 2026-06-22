@@ -17,12 +17,20 @@
     <form action="{{ route('auth.forgot.post') }}" method="POST" class="space-y-5">
         @csrf
         <div class="space-y-2">
+            {{-- 
+                [KOMENTAR INDO] 
+                Label input nomor WhatsApp terdaftar. Nomor harus dimasukkan menggunakan format +628...
+            --}}
             <label class="text-[10px] uppercase font-black tracking-widest text-slate-400 ml-1">Nomor WhatsApp Terdaftar</label>
             <div class="relative">
                 <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg">call</span>
+                {{-- 
+                    [KOMENTAR INDO] 
+                    Input nomor WhatsApp dengan placeholder diperbarui menggunakan contoh +62895xxxx sesuai permintaan.
+                --}}
                 <input type="text" name="nomor_wa" value="{{ old('nomor_wa') }}" 
                     class="input-premium w-full pl-12 pr-4 py-4 rounded-2xl text-sm outline-none font-semibold" 
-                    placeholder="0812xxxx" required>
+                    placeholder="+62895xxxx" required>
             </div>
         </div>
 

@@ -37,15 +37,23 @@
     <!-- Tombol Login / Dashboard (sisi kanan navbar) -->
     <div class="flex items-center gap-4">
         @auth
-            {{-- Jika sudah login: tampilkan tombol Dashboard --}}
-            <a class="bg-gradient-to-br from-secondary to-secondary-container text-white px-6 py-2.5 rounded-full font-bold shadow-sm hover:opacity-90 transition-all scale-95 md:scale-100 text-sm flex items-center gap-1.5"
+            {{-- 
+                [KOMENTAR INDO] 
+                Jika nasabah/admin sudah login, tampilkan tombol ke Dashboard.
+                Tombol diperkecil ukurannya dengan mengubah padding ke px-4 py-1.5 dan ukuran teks ke text-xs.
+            --}}
+            <a class="bg-gradient-to-br from-secondary to-secondary-container text-white px-4 py-1.5 rounded-full font-bold shadow-sm hover:opacity-90 transition-all scale-95 md:scale-100 text-xs flex items-center gap-1.5"
                 href="{{ auth()->user()->peran === 'admin' ? route('admin.dashboard') : route('user.dashboard') }}">
                 <span class="material-symbols-outlined text-base">dashboard</span>
                 Dashboard
             </a>
         @else
-            {{-- Jika belum login: tampilkan tombol Login --}}
-            <a class="bg-gradient-to-br from-secondary to-secondary-container text-white px-6 py-2.5 rounded-full font-bold shadow-sm hover:opacity-90 transition-all scale-95 md:scale-100 text-sm flex items-center gap-1.5"
+            {{-- 
+                [KOMENTAR INDO] 
+                Jika belum login, tampilkan tombol Login.
+                Tombol diperkecil ukurannya dengan mengubah padding ke px-4 py-1.5 dan ukuran teks ke text-xs.
+            --}}
+            <a class="bg-gradient-to-br from-secondary to-secondary-container text-white px-4 py-1.5 rounded-full font-bold shadow-sm hover:opacity-90 transition-all scale-95 md:scale-100 text-xs flex items-center gap-1.5"
                 href="{{ route('admin.login') }}">
                 <span class="material-symbols-outlined text-base">login</span>
                 Login

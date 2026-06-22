@@ -270,7 +270,12 @@ class NasabahController extends Controller
     public function profil()
     {
         $pengguna = Auth::user();
-        return view('user.profil', compact('pengguna'));
+        
+        // [KOMENTAR INDO] Ambil plain password dari session untuk ditampilkan di form (jika ada)
+        // Jika tidak ada di session, fallback menggunakan PIN default "123456"
+        $plainPassword = session('user_plain_password', '123456');
+
+        return view('user.profil', compact('pengguna', 'plainPassword'));
     }
 
     // ============================================================
@@ -289,12 +294,13 @@ class NasabahController extends Controller
         $request->validate([
             'nama_lengkap'  => ['required', 'string', 'max:255', 'regex:/^[\pL\s]+$/u'],
             'nomor_wa'      => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
-            'password_baru' => ['nullable', 'string', 'size:6'],
+            'password_baru' => ['required', 'string', 'size:6'], // Wajib diisi karena terisi nilai awal
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
             'nama_lengkap.regex'    => 'Nama hanya boleh berisi huruf dan spasi.',
             'nomor_wa.required'     => 'Nomor WhatsApp wajib diisi.',
             'nomor_wa.regex'        => 'Nomor WhatsApp hanya boleh berisi angka.',
+            'password_baru.required' => 'Password/PIN wajib diisi.',
             'password_baru.size'    => 'Password baru wajib tepat 6 karakter.',
         ]);
 
@@ -302,9 +308,14 @@ class NasabahController extends Controller
         $pengguna->nama_lengkap = $request->nama_lengkap;
         $pengguna->nomor_wa = $request->nomor_wa;
 
-        // [KOMENTAR INDO] Update password hanya jika field diisi
+        // [KOMENTAR INDO] Update password jika password baru diubah (berbeda dari yang tersimpan saat ini)
         if ($request->filled('password_baru')) {
-            $pengguna->password = Hash::make($request->password_baru);
+            // Cek apakah password_baru berbeda dari password lama menggunakan Hash::check
+            if (!Hash::check($request->password_baru, $pengguna->password)) {
+                $pengguna->password = Hash::make($request->password_baru);
+                // Update plain password di session agar data tetap sinkron
+                session()->put('user_plain_password', $request->password_baru);
+            }
         }
 
         $pengguna->save();

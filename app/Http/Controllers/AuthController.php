@@ -41,6 +41,9 @@ class AuthController extends Controller
             // Jika berhasil, buat session baru (regenerate) agar aman dari session fixation
             $request->session()->regenerate();
 
+            // [KOMENTAR INDO] Simpan plain password ke session untuk ditampilkan di halaman profil
+            $request->session()->put('user_plain_password', $credentials['password']);
+
             // Hapus pesan sukses pengajuan gadai setelah login berhasil agar tidak muncul lagi di home page
             $request->session()->forget('gadai_sukses_info');
             
@@ -68,25 +71,47 @@ class AuthController extends Controller
     }
 
     /**
-     * Memproses permintaan lupa password (Simulasi).
+     * Memproses permintaan lupa password (Simulasi dan Integrasi WA).
+     * 
+     * [KOMENTAR INDO]
+     * Method ini memproses form lupa password.
+     * Pertama, nomor WhatsApp yang diinput dibersihkan dan disesuaikan formatnya menjadi +628...
+     * Kedua, sistem mencari pengguna dengan nomor tersebut di database.
+     * Ketiga, jika ditemukan, link reset dibuat dan dikirim via LayananWhatsApp langsung ke nomor nasabah.
      */
     public function sendResetLink(Request $request)
     {
         $request->validate(['nomor_wa' => 'required']);
         
-        // Cari pengguna berdasarkan nomor WA
-        $user = Pengguna::where('nomor_wa', $request->nomor_wa)->first();
+        // Bersihkan dan standarkan format nomor WhatsApp (sama seperti pendaftaran)
+        $nomor_wa = $request->input('nomor_wa');
+        $nomor_wa = preg_replace('/[^0-9+]/', '', (string) $nomor_wa);
+
+        if (str_starts_with($nomor_wa, '0')) {
+            $nomor_wa = '+62' . substr($nomor_wa, 1);
+        } elseif (str_starts_with($nomor_wa, '62')) {
+            $nomor_wa = '+' . $nomor_wa;
+        } elseif (!str_starts_with($nomor_wa, '+62')) {
+            $nomor_wa = '+62' . $nomor_wa;
+        }
+
+        // Cari pengguna berdasarkan nomor WA hasil normalisasi (menggunakan array untuk menghindari error PHP0417 parser IDE)
+        $user = Pengguna::where(['nomor_wa' => $nomor_wa])->first();
         
         if (!$user) {
             return back()->withErrors(['nomor_wa' => 'Nomor WhatsApp tidak terdaftar.']);
         }
 
-        // Dalam sistem nyata, kirim pesan WA berisi link reset.
-        // Di sini kita simulasikan dengan redirect ke reset page dengan token dummy.
+        // Generate token dummy untuk keperluan reset password
         $token = Str::random(60);
+        $resetLink = route('auth.reset', ['token' => $token, 'wa' => $nomor_wa]);
+
+        // Kirim link reset secara resmi ke nomor WhatsApp nasabah
+        $layananWa = new \App\Services\LayananWhatsApp();
+        $layananWa->kirimPesanReset($nomor_wa, $user->nama_lengkap, $resetLink);
         
-        return redirect()->route('auth.reset', ['token' => $token, 'wa' => $request->nomor_wa])
-            ->with('status', 'Link reset password telah dikirim ke WhatsApp Anda (Simulasi).');
+        return redirect()->route('auth.reset', ['token' => $token, 'wa' => $nomor_wa])
+            ->with('status', 'Link reset password telah dikirim ke WhatsApp Anda.');
     }
 
     /**
@@ -102,6 +127,10 @@ class AuthController extends Controller
 
     /**
      * Memproses reset password baru.
+     * 
+     * [KOMENTAR INDO]
+     * Method ini memproses update PIN/Password baru.
+     * Nomor WA dinormalisasi kembali agar pembaruan data pengguna di database tidak salah sasaran.
      */
     public function resetPassword(Request $request)
     {
@@ -113,7 +142,20 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi PIN tidak cocok.',
         ]);
 
-        $user = Pengguna::where('nomor_wa', $request->nomor_wa)->first();
+        // Bersihkan dan standarkan format nomor WhatsApp sebelum memproses
+        $nomor_wa = $request->input('nomor_wa');
+        $nomor_wa = preg_replace('/[^0-9+]/', '', (string) $nomor_wa);
+
+        if (str_starts_with($nomor_wa, '0')) {
+            $nomor_wa = '+62' . substr($nomor_wa, 1);
+        } elseif (str_starts_with($nomor_wa, '62')) {
+            $nomor_wa = '+' . $nomor_wa;
+        } elseif (!str_starts_with($nomor_wa, '+62')) {
+            $nomor_wa = '+62' . $nomor_wa;
+        }
+
+        // Menggunakan array untuk menghindari error PHP0417 parser IDE
+        $user = Pengguna::where(['nomor_wa' => $nomor_wa])->first();
         
         if ($user) {
             $user->update([

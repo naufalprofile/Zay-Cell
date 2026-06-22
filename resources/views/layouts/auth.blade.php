@@ -5,33 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Autentikasi - Zay Cell</title>
     
-    <!-- Tailwind & Plugins -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- 
+        [KOMENTAR INDO] 
+        Menggunakan Laravel Vite untuk memuat file CSS dan JS lokal hasil kompilasi.
+        Ini menggantikan script CDN lama agar performa web lebih cepat, hemat bandwidth, 
+        serta mendukung Purge CSS saat production untuk membuang class CSS yang tidak digunakan.
+    -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     
-    <!-- Material Symbols -->
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
- 
-    <!-- Tailwind Config -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#091426",
-                        "secondary": "#0058be",
-                        "accent": "#2170e4"
-                    },
-                    fontFamily: {
-                        "headline": ["Manrope"],
-                        "body": ["Inter"]
-                    }
-                }
-            }
-        }
-    </script>
+
     
 
 

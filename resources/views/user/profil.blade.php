@@ -188,11 +188,12 @@ Toast notifikasi muncul di kanan atas setelah simpan.
 
                             {{-- [KOMENTAR INDO] Wrapper relative agar tombol mata bisa diletakkan di dalam input --}}
                             <div class="relative">
-                                {{-- [KOMENTAR INDO] :type berpindah antara 'password' dan 'text' berdasarkan state lihatPassword --}}
+                                {{-- [KOMENTAR INDO] Input password diisi dengan plainPassword asli dari controller agar tidak kosong. --}}
                                 <input
                                     :type="lihatPassword ? 'text' : 'password'"
                                     id="password_baru"
                                     name="password_baru"
+                                    value="{{ $plainPassword }}"
                                     placeholder="Masukkan 6 karakter password baru"
                                     maxlength="6"
                                     autocomplete="new-password"

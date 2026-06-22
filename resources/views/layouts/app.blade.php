@@ -6,53 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zay Cell - Solusi Gadai Terpercaya</title>
 
-    <!-- Tailwind & Plugins -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- 
+        [KOMENTAR INDO] 
+        Menggunakan Laravel Vite untuk memuat file CSS dan JS lokal hasil kompilasi.
+        Ini menggantikan script CDN lama agar performa web lebih cepat, hemat bandwidth, 
+        serta mendukung Purge CSS saat production untuk membuang class CSS yang tidak digunakan.
+    -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <!-- Google Fonts: Manrope & Inter -->
     <link
         href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600&display=swap"
         rel="stylesheet">
 
-    <!-- Material Symbols -->
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-        rel="stylesheet">
 
-    <!-- Tailwind Kustom Config -->
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "background": "#f7f9fb",
-                        "secondary": "#0058be",
-                        "primary": "#091426",
-                        "surface": "#f7f9fb",
-                        "on-surface": "#191c1e",
-                        "on-surface-variant": "#45474c",
-                        "secondary-container": "#2170e4",
-                        "on-secondary": "#ffffff",
-                        "surface-container-low": "#f2f4f6",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-container": "#eceef0",
-                        "outline-variant": "#c5c6cd",
-                    },
-                    borderRadius: {
-                        "DEFAULT": "0.125rem",
-                        "lg": "0.25rem",
-                        "xl": "0.5rem",
-                        "full": "0.75rem"
-                    },
-                    fontFamily: {
-                        "headline": ["Manrope"],
-                        "body": ["Inter"],
-                        "label": ["Inter"]
-                    }
-                },
-            },
-        }
-    </script>
 
     <style>
         /* === PENGATURAN DASAR === */
