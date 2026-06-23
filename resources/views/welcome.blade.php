@@ -30,23 +30,10 @@
                         Mulai Ajukan Gadai
                         <span class="material-symbols-outlined">arrow_forward</span>
                     </a>
-                    <div class="flex items-center gap-3 px-2 py-2 sm:px-6 sm:py-4">
-                        <div class="flex -space-x-2">
-                            <div
-                                class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden">
-                                <img class="w-full h-full rounded-full object-cover"
-                                    src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=100&auto=format&fit=crop&q=60">
-                            </div>
-                            <div
-                                class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden">
-                                <img class="w-full h-full rounded-full object-cover"
-                                    src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=100&auto=format&fit=crop&q=60">
-                            </div>
-                        </div>
-                        <p class="text-xs sm:text-sm font-medium text-on-surface-variant">
-                            <span class="text-primary font-bold">1,000+</span> Klien Terpercaya
-                        </p>
-                    </div>
+                    {{-- 
+                        [KOMENTAR INDO] 
+                        Bagian banner "1,000+ Klien Terpercaya" beserta avatar telah dihapus sesuai permintaan.
+                    --}}
                 </div>
             </div>
             <!-- Kolom kanan hero: gambar animasi muncul dari kanan -->
@@ -83,27 +70,27 @@
                 <div data-animate="fade-left" class="lg:w-1/2 relative">
                     <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:max-w-md mx-auto">
                         <div class="space-y-2 sm:space-y-3 pt-6 sm:pt-8 lg:pt-10">
+                            {{-- 
+                                [KOMENTAR INDO] 
+                                Gambar pertama (welcome.jpeg) dimuat secara lokal dari folder public/home dengan menonaktifkan lazy loading.
+                            --}}
                             <div class="rounded-xl sm:rounded-2xl overflow-hidden h-24 sm:h-32 lg:h-48 bg-slate-100">
-                                <img class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-700"
-                                    src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?q=80&w=500&auto=format&fit=crop&q=70"
-                                    loading="lazy">
-                            </div>
-                            <div class="rounded-xl sm:rounded-2xl overflow-hidden h-16 sm:h-24 lg:h-32 bg-slate-100">
-                                <img class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-700"
-                                    src="https://images.unsplash.com/photo-1542744173-8e7e5141b2b1?q=80&w=500&auto=format&fit=crop&q=70"
-                                    loading="lazy">
+                                {{-- Gambar tampil warna asli, tidak abu-abu --}}
+                                <img class="w-full h-full object-cover"
+                                    src="{{ asset('home/welcome.jpeg') }}"
+                                    loading="eager">
                             </div>
                         </div>
                         <div class="space-y-2 sm:space-y-3">
-                            <div class="rounded-xl sm:rounded-2xl overflow-hidden h-16 sm:h-24 lg:h-32 bg-slate-100">
-                                <img class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-700"
-                                    src="https://images.unsplash.com/photo-1554224155-1696413575b8?q=80&w=500&auto=format&fit=crop&q=70"
-                                    loading="lazy">
-                            </div>
+                            {{-- 
+                                [KOMENTAR INDO] 
+                                Gambar kedua (welcome2.jpeg) dimuat secara lokal dari folder public/home dengan menonaktifkan lazy loading.
+                            --}}
                             <div class="rounded-xl sm:rounded-2xl overflow-hidden h-24 sm:h-32 lg:h-48 bg-slate-100">
-                                <img class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-700"
-                                    src="https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=500&auto=format&fit=crop&q=70"
-                                    loading="lazy">
+                                {{-- Gambar tampil warna asli, tidak abu-abu --}}
+                                <img class="w-full h-full object-cover"
+                                    src="{{ asset('home/welcome2.jpeg') }}"
+                                    loading="eager">
                             </div>
                         </div>
                     </div>
@@ -116,13 +103,13 @@
                     <h2
                         class="text-lg sm:text-xl lg:text-2xl xl:text-3xl font-black text-primary leading-tight font-headline">
                         Standar Profesionalisme di Setiap Transaksi</h2>
-                    <!-- Perbaikan: Teks paragraf di-kecilin sedikit -->
-                    <p class="text-xs sm:text-sm lg:text-base text-on-surface-variant leading-relaxed font-body">
+                    <!-- Perbaikan: Teks paragraf di-kecilin sedikit dan rata kiri-kanan (text-justify) -->
+                    <p class="text-xs sm:text-sm lg:text-base text-on-surface-variant leading-relaxed font-body text-justify">
                         Zay Cell lahir dari kebutuhan akan layanan keuangan mikro yang bermartabat. Kami memahami bahwa
                         setiap barang yang Anda gadaikan memiliki nilai emosional dan materi yang tinggi.
                     </p>
-                    <!-- Perbaikan: Teks paragraf di-kecilin sedikit -->
-                    <p class="text-[11px] sm:text-xs lg:text-sm text-on-surface-variant leading-relaxed font-body">
+                    <!-- Perbaikan: Teks paragraf di-kecilin sedikit dan rata kiri-kanan (text-justify) -->
+                    <p class="text-[11px] sm:text-xs lg:text-sm text-on-surface-variant leading-relaxed font-body text-justify">
                         Oleh karena itu, kami menerapkan standar pengecekan yang ketat namun adil, didukung oleh tim
                         profesional yang ahli di bidang gadget dan elektronik. Keamanan penyimpanan barang Anda adalah
                         prioritas utama kami dengan pengawasan 24/7.
