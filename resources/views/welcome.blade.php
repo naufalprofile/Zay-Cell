@@ -42,7 +42,7 @@
                 <div
                     class="aspect-[4/3] sm:aspect-square rounded-2xl sm:rounded-3xl lg:rounded-[2.5rem] overflow-hidden shadow-xl sm:shadow-2xl bg-primary max-w-xs sm:max-w-sm lg:max-w-md mx-auto">
                     <img class="w-full h-full object-cover opacity-90"
-                        src="https://images.unsplash.com/photo-1556742044-3c52d6e88c62?q=80&w=1000&auto=format&fit=crop&q=75"
+                        src="{{ asset('home/welcome2.jpeg') }}"
                         loading="eager">
                 </div>
                 <!-- Kartu mengambang: tersembunyi di mobile kecil -->
