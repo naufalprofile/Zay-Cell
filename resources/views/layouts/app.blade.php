@@ -12,21 +12,10 @@
         Ini menggantikan script CDN lama agar performa web lebih cepat, hemat bandwidth, 
         serta mendukung Purge CSS saat production untuk membuang class CSS yang tidak digunakan.
     -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <!-- Google Fonts: Manrope & Inter -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600&display=swap"
-        rel="stylesheet">
-
-
+    <x-vite-assets />
 
     <style>
         /* === PENGATURAN DASAR === */
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-
         body {
             font-family: 'Inter', sans-serif;
         }
@@ -35,11 +24,6 @@
         h2,
         h3 {
             font-family: 'Manrope', sans-serif;
-        }
-
-        .glass {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(20px);
         }
 
         /* === SMOOTH SCROLL: scroll halus saat klik link anchor (#categories, #about, dll) === */
@@ -209,6 +193,7 @@
 </head>
 
 <body class="text-slate-800">
+    <x-page-loader />
 
     <!-- Navbar Komponen -->
     <x-navbar />
@@ -229,7 +214,7 @@
 
     <!-- Tombol Back to Top (Melayang) -->
     <button id="backToTop" title="Kembali ke Atas">
-        <span class="material-symbols-outlined">arrow_upward</span>
+        <i class="bi bi-arrow-up"></i>
     </button>
     <!-- ============================================================ -->
     <!-- SCRIPT ANIMASI: Intersection Observer + Smooth Scroll        -->

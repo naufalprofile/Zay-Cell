@@ -28,12 +28,12 @@ CARA PAKAI:
 
         // Daftar menu khusus Admin
         $menuItems = [
-            ['label' => 'Dashboard', 'icon' => 'dashboard', 'route' => 'admin.dashboard'],
-            ['label' => 'Pinjaman Aktif', 'icon' => 'account_balance_wallet', 'route' => 'admin.pinjaman'],
-            ['label' => 'Riwayat Transaksi', 'icon' => 'receipt_long', 'route' => 'admin.riwayat'],
-            ['label' => 'Barang Gadai', 'icon' => 'inventory_2', 'route' => 'admin.barang'],
-            ['label' => 'Pengaturan', 'icon' => 'settings', 'route' => 'admin.pengaturan'],
-            ['label' => 'Live Chat', 'icon' => 'forum', 'route' => 'admin.chat'],
+            ['label' => 'Dashboard', 'icon' => 'bi-grid-1x2', 'route' => 'admin.dashboard'],
+            ['label' => 'Pinjaman Aktif', 'icon' => 'bi-wallet2', 'route' => 'admin.pinjaman'],
+            ['label' => 'Riwayat Transaksi', 'icon' => 'bi-receipt', 'route' => 'admin.riwayat'],
+            ['label' => 'Barang Gadai', 'icon' => 'bi-box-seam', 'route' => 'admin.barang'],
+            ['label' => 'Pengaturan', 'icon' => 'bi-gear', 'route' => 'admin.pengaturan'],
+            ['label' => 'Live Chat', 'icon' => 'bi-chat-left-text', 'route' => 'admin.chat'],
         ];
     } else {
         $subtitle = 'Nasabah Terverifikasi';
@@ -44,11 +44,11 @@ CARA PAKAI:
 
         // Daftar menu khusus Nasabah
         $menuItems = [
-            ['label' => 'Dashboard Utama', 'icon' => 'dashboard', 'route' => 'user.dashboard'],
-            ['label' => 'Barang Gadai Saya', 'icon' => 'inventory_2', 'route' => 'user.barang'],
-            ['label' => 'Tagihan & Jatuh Tempo', 'icon' => 'receipt_long', 'route' => 'user.tagihan'],
-            ['label' => 'Live Chat', 'icon' => 'forum', 'route' => 'user.chat'],
-            ['label' => 'Profil & Keamanan', 'icon' => 'shield_person', 'route' => 'user.profil'],
+            ['label' => 'Dashboard Utama', 'icon' => 'bi-grid-1x2', 'route' => 'user.dashboard'],
+            ['label' => 'Barang Gadai Saya', 'icon' => 'bi-box-seam', 'route' => 'user.barang'],
+            ['label' => 'Tagihan & Jatuh Tempo', 'icon' => 'bi-receipt', 'route' => 'user.tagihan'],
+            ['label' => 'Live Chat', 'icon' => 'bi-chat-left-text', 'route' => 'user.chat'],
+            ['label' => 'Profil & Keamanan', 'icon' => 'bi-shield-lock', 'route' => 'user.profil'],
         ];
     }
 @endphp
@@ -97,15 +97,15 @@ ukuran tata letak utama tidak berubah dan menyebabkan layout bergeser.
         {{-- Tombol Toggle Buka/Tutup: Selalu terlihat di mobile, dan muncul saat didekati kursor di desktop --}}
         <button @click="toggle()"
             class="absolute -right-3 top-10 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full p-1 shadow-md hover:text-secondary transition-all z-50 opacity-100 md:opacity-0 md:group-hover:opacity-100 cursor-pointer">
-            <span class="material-symbols-outlined text-[18px] block transition-transform duration-300"
-                :class="isCollapsed ? 'rotate-180' : ''">chevron_left</span>
+            <i class="bi bi-chevron-left text-[18px] block transition-transform duration-300"
+                :class="isCollapsed ? 'rotate-180' : ''"></i>
         </button>
 
         {{-- Bagian Atas: Logo dan Nama Aplikasi --}}
         <div class="flex items-center gap-3 px-6 mb-8 flex-shrink-0">
             <div
                 class="w-8 h-8 bg-secondary rounded-xl flex-shrink-0 flex items-center justify-center text-white shadow-lg">
-                <span class="material-symbols-outlined text-[18px]">account_balance</span>
+                <i class="bi bi-bank text-[18px]"></i>
             </div>
             <div x-show="!isCollapsed" x-transition.opacity class="whitespace-nowrap">
                 <h1 class="text-[14px] font-extrabold text-slate-900 dark:text-white leading-tight">Portal Zay Cell</h1>
@@ -122,7 +122,7 @@ ukuran tata letak utama tidak berubah dan menyebabkan layout bergeser.
 
                 <a class="flex items-center gap-3 py-2.5 px-4 rounded-xl mx-3 transition-all duration-300 {{ $isActive ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:translate-x-1' }}"
                     href="{{ route($item['route']) }}" title="{{ $item['label'] }}">
-                    <span class="material-symbols-outlined flex-shrink-0">{{ $item['icon'] }}</span>
+                    <i class="bi {{ $item['icon'] }} text-base flex-shrink-0"></i>
                     {{-- Teks menu hanya muncul jika sidebar tidak tertutup --}}
                     <span x-show="!isCollapsed" x-transition.opacity class="whitespace-nowrap">{{ $item['label'] }}</span>
                 </a>
@@ -154,7 +154,7 @@ ukuran tata letak utama tidak berubah dan menyebabkan layout bergeser.
                     @csrf
                     <button type="submit" class="text-slate-400 hover:text-red-500 transition-colors mt-1"
                         title="Keluar">
-                        <span class="material-symbols-outlined text-lg">logout</span>
+                        <i class="bi bi-box-arrow-right text-lg"></i>
                     </button>
                 </form>
             </div>

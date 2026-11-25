@@ -31,7 +31,7 @@
                 {{-- Baris atas: ikon + badge persentase --}}
                 <div class="flex justify-between items-start">
                     <div class="w-10 h-10 bg-blue-50 text-secondary rounded-xl flex items-center justify-center">
-                        <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+                        <i class="bi bi-wallet2 text-xl"></i>
                     </div>
                     {{-- Badge: total data dinamis --}}
                     <span class="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-lg">Total</span>
@@ -47,7 +47,7 @@
             <div class="bg-surface-container-lowest p-4 rounded-xl shadow-[0_20px_40px_rgba(9,20,38,0.02)] flex flex-col justify-between border border-white">
                 <div class="flex justify-between items-start">
                     <div class="w-10 h-10 bg-primary-fixed text-primary rounded-xl flex items-center justify-center">
-                        <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">payments</span>
+                        <i class="bi bi-cash-stack text-xl"></i>
                     </div>
                     <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg">Bulanan</span>
                 </div>
@@ -67,7 +67,7 @@
             <div class="bg-primary p-4 rounded-xl shadow-[0_20px_40px_rgba(9,20,38,0.1)] flex flex-col justify-between">
                 <div class="flex justify-between items-start">
                     <div class="w-10 h-10 bg-white/10 text-white rounded-xl flex items-center justify-center">
-                        <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">pending_actions</span>
+                        <i class="bi bi-hourglass-split text-xl"></i>
                     </div>
                     {{-- Badge prioritas tinggi --}}
                     <span class="text-[10px] font-bold text-white bg-white/20 px-2 py-0.5 rounded-lg">Prioritas Tinggi</span>
@@ -106,7 +106,7 @@
                 <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-slate-50 flex items-center gap-4 hover:shadow-md transition-all">
                     {{-- Gambar agunan (thumbnail dirampingkan ke w-12 h-12) --}}
                     <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100">
-                        <img alt="Agunan {{ $gadai->deskripsi_barang }}" class="w-full h-full object-cover" src="{{ asset('storage/' . $gadai->foto_barang_1) }}">
+                        <img alt="Agunan {{ $gadai->deskripsi_barang }}" class="w-full h-full object-cover" src="{{ asset('storage/' . $gadai->foto_barang_1) }}" loading="lazy" decoding="async">
                     </div>
 
                     {{-- Info barang: nama, pemilik, kode booking, nominal --}}
@@ -153,7 +153,7 @@
                 {{-- Tampilan kosong jika tidak ada pengajuan (dirampingkan p-16 menjadi p-8) --}}
                 <div class="bg-surface-container-lowest p-8 rounded-xl border border-dashed border-slate-200 text-center">
                     <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <span class="material-symbols-outlined text-slate-300 text-2xl">inventory_2</span>
+                        <i class="bi bi-box-seam text-slate-300 text-2xl"></i>
                     </div>
                     <p class="text-slate-400 font-medium text-xs">Belum ada antrean pengajuan saat ini.</p>
                 </div>
@@ -197,7 +197,7 @@
 
                 {{-- Tombol Kelola Inventaris: Diarahkan ke Halaman Barang Gadai --}}
                 <a href="{{ route('admin.barang') }}" class="w-full mt-3 py-1.5 bg-white border border-slate-200 text-slate-700 rounded-lg text-[9px] font-bold hover:bg-slate-50 transition-colors flex items-center justify-center gap-1.5">
-                    <span class="material-symbols-outlined text-xs">inventory_2</span>
+                    <i class="bi bi-box-seam text-xs"></i>
                     Kelola Inventaris
                 </a>
             </div>
@@ -208,12 +208,12 @@
                 <ul class="space-y-1.5 text-[9px]">
                     {{-- Insight 1: Perpanjangan pinjaman --}}
                     <li class="flex gap-2">
-                        <span class="material-symbols-outlined text-[13px]">trending_up</span>
+                        <i class="bi bi-graph-up-arrow text-[13px]"></i>
                         <p>Total pengajuan: <strong>{{ $daftarPengajuan->count() }}</strong></p>
                     </li>
                     {{-- Insight 2: Barang mendekati jatuh tempo --}}
                     <li class="flex gap-2">
-                        <span class="material-symbols-outlined text-[13px]">info</span>
+                        <i class="bi bi-info-circle text-[13px]"></i>
                         <p><strong>{{ $daftarPengajuan->where('status', 'menunggu')->count() }}</strong> tertunda.</p>
                     </li>
                 </ul>
@@ -223,7 +223,7 @@
             <div class="bg-white rounded-xl p-5 text-center border border-slate-50 shadow-sm">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-8 h-8 bg-red-50 text-red-500 rounded-lg flex items-center justify-center">
-                        <span class="material-symbols-outlined text-sm">account_circle</span>
+                        <i class="bi bi-person-circle text-sm"></i>
                     </div>
                     <div class="text-left">
                         <h4 class="text-xs font-bold text-slate-900">Sesi Admin</h4>
@@ -239,7 +239,7 @@
                 <form action="{{ route('admin.logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="w-full py-2 bg-red-500 text-white rounded-lg text-[10px] font-bold hover:bg-red-600 transition-all flex items-center justify-center gap-1.5 shadow-md shadow-red-200">
-                        <span class="material-symbols-outlined text-xs">logout</span>
+                        <i class="bi bi-box-arrow-right text-xs"></i>
                         KELUAR SISTEM
                     </button>
                 </form>

@@ -25,7 +25,7 @@ Toast notifikasi muncul di kanan atas setelah simpan.
             class="fixed top-5 right-5 z-50 flex items-center gap-3 bg-emerald-600 text-white text-xs font-bold px-5 py-3 rounded-2xl shadow-xl"
             role="alert"
         >
-            <span class="material-symbols-outlined text-base">check_circle</span>
+            <i class="bi bi-check-circle text-base"></i>
             {{ session('success') }}
         </div>
     @endif
@@ -37,7 +37,7 @@ Toast notifikasi muncul di kanan atas setelah simpan.
             class="fixed top-5 right-5 z-50 flex items-center gap-3 bg-red-600 text-white text-xs font-bold px-5 py-3 rounded-2xl shadow-xl"
             role="alert"
         >
-            <span class="material-symbols-outlined text-base">error</span>
+            <i class="bi bi-exclamation-circle text-base"></i>
             Gagal disimpan. Periksa kembali isian Anda.
         </div>
     @endif
@@ -109,7 +109,7 @@ Toast notifikasi muncul di kanan atas setelah simpan.
                     {{-- ===================== SEKSI: DATA PRIBADI ===================== --}}
                     <div>
                         <h3 class="text-xs font-black text-slate-900 mb-4 flex items-center gap-2 uppercase tracking-wider">
-                            <span class="material-symbols-outlined text-blue-600 text-sm">person</span>
+                            <i class="bi bi-person text-blue-600 text-sm"></i>
                             Data Pribadi
                         </h3>
 
@@ -170,32 +170,27 @@ Toast notifikasi muncul di kanan atas setelah simpan.
                     {{-- ===================== SEKSI: GANTI PASSWORD ===================== --}}
                     <div class="border-t border-slate-100 pt-4">
                         <h3 class="text-xs font-black text-slate-900 mb-1 flex items-center gap-2 uppercase tracking-wider">
-                            <span class="material-symbols-outlined text-blue-600 text-sm">lock</span>
+                            <i class="bi bi-lock text-blue-600 text-sm"></i>
                             Ganti Password
                         </h3>
                         <p class="text-[10px] text-slate-400 font-medium mb-3">
-                            Kosongkan jika tidak ingin mengubah. Boleh huruf, angka, dan simbol. Wajib 6 karakter.
+                            Kosongkan jika tidak ingin mengubah. Boleh huruf, angka, dan simbol (minimal 6 karakter).
                         </p>
 
-                        {{-- ---- INPUT: PASSWORD dengan toggle show/hide ----
-                             [KOMENTAR INDO] Password bebas: angka, huruf, simbol semua boleh.
-                             Tombol mata di sisi kanan untuk tampilkan/sembunyikan teks password. --}}
                         <div class="space-y-1.5 md:max-w-xs">
                             <label for="password_baru"
                                    class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-                                Password Baru (6 Karakter)
+                                Password Baru (Min. 6 Karakter)
                             </label>
 
-                            {{-- [KOMENTAR INDO] Wrapper relative agar tombol mata bisa diletakkan di dalam input --}}
                             <div class="relative">
-                                {{-- [KOMENTAR INDO] Input password diisi dengan plainPassword asli dari controller agar tidak kosong. --}}
                                 <input
                                     :type="lihatPassword ? 'text' : 'password'"
                                     id="password_baru"
                                     name="password_baru"
                                     value="{{ $plainPassword }}"
-                                    placeholder="Masukkan 6 karakter password baru"
-                                    maxlength="6"
+                                    placeholder="Minimal 6 karakter"
+                                    minlength="6"
                                     autocomplete="new-password"
                                     oninput="validasiPassword(this)"
                                     class="w-full bg-slate-50 rounded-xl px-4 py-2.5 pr-10 text-xs font-semibold focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition border-2 border-transparent focus:border-blue-500"
@@ -210,16 +205,16 @@ Toast notifikasi muncul di kanan atas setelah simpan.
                                     class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition focus:outline-none"
                                     :title="lihatPassword ? 'Sembunyikan password' : 'Tampilkan password'"
                                 >
-                                    <span
-                                        class="material-symbols-outlined text-[18px] block"
-                                        x-text="lihatPassword ? 'visibility_off' : 'visibility'"
-                                    ></span>
+                                    <i
+                                        class="bi text-[18px] block"
+                                        :class="lihatPassword ? 'bi-eye-slash' : 'bi-eye'"
+                                    ></i>
                                 </button>
                             </div>
 
-                            {{-- [KOMENTAR INDO] Pesan error password — muncul jika diisi tapi bukan 6 karakter --}}
+                            {{-- [KOMENTAR INDO] Pesan error password — muncul jika diisi kurang dari 6 karakter --}}
                             <p id="errPassword" class="text-[10px] text-red-500 font-bold hidden">
-                                Password baru wajib berisi tepat 6 karakter.
+                                Password baru minimal berisi 6 karakter.
                             </p>
                         </div>
                     </div>
@@ -269,13 +264,12 @@ Toast notifikasi muncul di kanan atas setelah simpan.
          * Aturan: hanya angka 0-9. Huruf dan simbol apapun akan langsung dihapus.
          */
         function validasiWA(input) {
-            // [KOMENTAR INDO] Hanya angka 0-9 yang diizinkan
-            const regex = /^[0-9]*$/;
+            // [KOMENTAR INDO] Hanya angka 0-9 dan + yang diizinkan
+            const regex = /^[0-9+]*$/;
             const errEl = document.getElementById('errWA');
 
             if (!regex.test(input.value)) {
-                // [KOMENTAR INDO] Hapus karakter yang bukan angka
-                input.value = input.value.replace(/[^0-9]/g, '');
+                input.value = input.value.replace(/[^0-9+]/g, '');
                 errEl.classList.remove('hidden');
                 input.classList.add('border-red-400');
                 input.classList.remove('border-transparent');
@@ -288,13 +282,12 @@ Toast notifikasi muncul di kanan atas setelah simpan.
 
         /**
          * [KOMENTAR INDO] Validasi Password secara real-time saat mengetik.
-         * Aturan: jika diisi, wajib tepat 6 karakter. Boleh huruf, angka, simbol apapun.
+         * Aturan: jika diisi, minimal 6 karakter. Boleh huruf, angka, simbol apapun.
          */
         function validasiPassword(input) {
             const errEl = document.getElementById('errPassword');
 
-            if (input.value.length > 0 && input.value.length !== 6) {
-                // [KOMENTAR INDO] Tampilkan error jika password tidak tepat 6 karakter
+            if (input.value.length > 0 && input.value.length < 6) {
                 errEl.classList.remove('hidden');
                 input.classList.add('border-red-400');
                 input.classList.remove('border-transparent');
@@ -315,23 +308,23 @@ Toast notifikasi muncul di kanan atas setelah simpan.
             const pass = document.getElementById('password_baru').value;
             let valid  = true;
 
-            // [KOMENTAR INDO] Cek nama: wajib diisi, hanya huruf dan spasi
-            const regexNama = /^[\p{L}\s]+$/u;
+            // [KOMENTAR INDO] Cek nama: wajib diisi, hanya huruf, spasi, titik, petik, strip
+            const regexNama = /^[\p{L}\s.'-]+$/u;
             if (!regexNama.test(nama) || nama === '') {
                 document.getElementById('errNama').classList.remove('hidden');
                 valid = false;
             }
 
-            // [KOMENTAR INDO] Cek WA: wajib diisi, hanya angka
-            const regexWA = /^[0-9]+$/;
+            // [KOMENTAR INDO] Cek WA: wajib diisi, hanya angka atau +
+            const regexWA = /^[0-9+]+$/;
             if (!regexWA.test(wa) || wa === '') {
                 document.getElementById('errWA').classList.remove('hidden');
                 valid = false;
             }
 
-            // [KOMENTAR INDO] Cek password: jika diisi, wajib tepat 6 karakter
+            // [KOMENTAR INDO] Cek password: jika diisi, minimal 6 karakter
             const errPass = document.getElementById('errPassword');
-            if (pass.length > 0 && pass.length !== 6) {
+            if (pass.length > 0 && pass.length < 6) {
                 errPass.classList.remove('hidden');
                 valid = false;
             } else {

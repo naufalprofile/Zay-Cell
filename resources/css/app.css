@@ -1,10 +1,114 @@
-/* 
-   [KOMENTAR INDO] 
-   Mengimpor library ikon Material Symbols secara lokal dari node_modules.
-   Ini menghilangkan ketergantungan CDN Google Font untuk ikon.
-*/
-@import 'material-symbols/outlined.css';
+/*
+ * [KOMENTAR INDO]
+ * Seluruh font (Inter, Manrope) dan ikon (Bootstrap Icons) dimuat 100% secara lokal
+ * dari node_modules melalui Vite sehingga ringan, cepat, dan bebas CDN / DNS eksternal.
+ */
+@import '@fontsource/inter/latin-300.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/inter/latin-800.css';
+@import '@fontsource/manrope/latin-400.css';
+@import '@fontsource/manrope/latin-500.css';
+@import '@fontsource/manrope/latin-700.css';
+@import '@fontsource/manrope/latin-800.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    body {
+        font-family: 'Inter', sans-serif;
+    }
+
+    h1,
+    h2,
+    h3,
+    .font-headline {
+        font-family: 'Manrope', sans-serif;
+    }
+}
+
+.bi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.bg-glass,
+.glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+}
+
+/*
+ * [KOMENTAR INDO]
+ * Style responsif global khusus portal dashboard (Admin & Nasabah) di perangkat mobile
+ * agar padding, gap, dan ukuran judul lebih ramping serta reusable tanpa duplikasi di layout.
+ */
+@media (max-width: 767px) {
+
+    .dashboard-shell .p-4,
+    .dashboard-shell .p-5,
+    .dashboard-shell .p-6,
+    .dashboard-shell .p-8,
+    .dashboard-shell .p-10,
+    .dashboard-shell .p-12,
+    .dashboard-shell .p-16 {
+        padding: 1rem !important;
+    }
+
+    .dashboard-shell .px-4,
+    .dashboard-shell .px-6,
+    .dashboard-shell .px-8,
+    .dashboard-shell .px-10 {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    .dashboard-shell .py-4,
+    .dashboard-shell .py-6,
+    .dashboard-shell .py-8,
+    .dashboard-shell .py-10 {
+        padding-top: 1rem !important;
+        padding-bottom: 1rem !important;
+    }
+
+    .dashboard-shell .gap-4,
+    .dashboard-shell .gap-6,
+    .dashboard-shell .gap-8 {
+        gap: 1rem !important;
+    }
+
+    .dashboard-shell .space-y-6> :not([hidden])~ :not([hidden]),
+    .dashboard-shell .space-y-8> :not([hidden])~ :not([hidden]) {
+        --tw-space-y-reverse: 0;
+        margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse))) !important;
+        margin-bottom: calc(1rem * var(--tw-space-y-reverse)) !important;
+    }
+
+    .dashboard-shell .text-2xl {
+        font-size: 1.25rem !important;
+        line-height: 1.75rem !important;
+    }
+
+    .dashboard-shell .text-3xl {
+        font-size: 1.5rem !important;
+        line-height: 2rem !important;
+    }
+
+    .dashboard-shell .text-4xl {
+        font-size: 1.875rem !important;
+        line-height: 2.25rem !important;
+    }
+
+    .dashboard-shell .rounded-\[2rem\],
+    .dashboard-shell .rounded-\[2\.5rem\] {
+        border-radius: 1.25rem !important;
+    }
+}

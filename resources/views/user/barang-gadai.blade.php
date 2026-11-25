@@ -26,7 +26,7 @@ Setiap kartu menunjukkan foto, deskripsi, kode booking, dan status.
                         @endif
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama/barang/kode..." class="w-full pl-5 pr-14 py-3 bg-white border border-slate-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm text-sm font-medium transition-all">
                         <button type="submit" class="absolute right-1.5 top-1.5 bottom-1.5 px-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition shadow-sm flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[18px]">search</span>
+                            <i class="bi bi-search text-[18px]"></i>
                         </button>
                     </form>
                 </div>
@@ -61,7 +61,7 @@ Setiap kartu menunjukkan foto, deskripsi, kode booking, dan status.
 
                 {{-- Tombol Ajukan Gadai Baru (Bersebelahan) --}}
                 <a href="{{ route('user.gadai.buat') }}" class="inline-flex items-center justify-center gap-1.5 px-5 py-2 bg-blue-600 text-white rounded-full font-bold text-[11px] hover:bg-blue-700 hover:-translate-y-0.5 transition-all shadow-md shadow-blue-200/50">
-                    <span class="material-symbols-outlined text-[14px]">add_circle</span>
+                    <i class="bi bi-plus-circle text-[14px]"></i>
                     Ajukan Gadai Baru
                 </a>
             </div>
@@ -72,12 +72,12 @@ Setiap kartu menunjukkan foto, deskripsi, kode booking, dan status.
             {{-- State kosong --}}
             <div class="bg-white rounded-[2.5rem] p-16 text-center border border-slate-50 shadow-sm">
                 <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <span class="material-symbols-outlined text-slate-200 text-4xl">inventory_2</span>
+                    <i class="bi bi-box-seam text-slate-200 text-4xl"></i>
                 </div>
                 <h3 class="text-lg font-black text-slate-900 mb-2">Belum Ada Barang</h3>
                 <p class="text-sm text-slate-400 font-medium mb-6">Anda belum memiliki barang gadai untuk filter ini.</p>
                 <a href="{{ route('user.gadai.buat') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-2xl font-bold text-sm hover:bg-blue-700 transition shadow-lg shadow-blue-200">
-                    <span class="material-symbols-outlined text-sm">add</span>
+                    <i class="bi bi-plus text-sm"></i>
                     Ajukan Gadai Baru
                 </a>
             </div>
@@ -100,7 +100,7 @@ Setiap kartu menunjukkan foto, deskripsi, kode booking, dan status.
                         <div class="aspect-video overflow-hidden bg-slate-100">
                             <img src="{{ asset('storage/' . $gadai->foto_barang_1) }}"
                                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                 alt="Foto barang {{ $gadai->deskripsi_barang }}">
+                                 alt="Foto barang {{ $gadai->deskripsi_barang }}" loading="lazy" decoding="async">
                         </div>
 
                         {{-- Info Barang --}}
@@ -132,7 +132,7 @@ Setiap kartu menunjukkan foto, deskripsi, kode booking, dan status.
                                 </a>
                                 <a href="{{ route('user.chat.room', $gadai->id) }}"
                                    class="flex-1 py-2.5 bg-blue-50 text-blue-600 rounded-xl text-center text-xs font-bold hover:bg-blue-100 transition">
-                                    <span class="material-symbols-outlined text-[14px] align-middle mr-1">forum</span>Chat
+                                    <i class="bi bi-chat-left-text text-[14px] align-middle mr-1"></i>Chat
                                 </a>
                             </div>
                         </div>

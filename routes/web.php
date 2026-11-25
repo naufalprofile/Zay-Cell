@@ -19,6 +19,10 @@ Route::middleware(['sudah.login'])->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('admin.login');
     Route::post('/login', [AuthController::class, 'login'])->name('admin.login.post');
 
+    // Daftar Akun Nasabah
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('auth.register');
+    Route::post('/register', [AuthController::class, 'register'])->name('auth.register.post');
+
     // Alur Lupa Password
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('auth.forgot');
     Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('auth.forgot.post');

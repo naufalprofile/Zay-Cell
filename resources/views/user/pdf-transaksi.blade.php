@@ -11,8 +11,7 @@
         Ini menggantikan script CDN lama agar pencetakan bukti transaksi berjalan 
         lebih cepat dan tidak membutuhkan koneksi internet eksternal untuk CDN.
     -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&display=swap" rel="stylesheet">
+    <x-vite-assets />
 
     <style>
         body {
@@ -55,12 +54,12 @@
     <div class="max-w-4xl mx-auto mb-6 flex justify-between items-center no-print">
         <a href="{{ route('user.tagihan') }}"
             class="flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors">
-            <span class="material-symbols-outlined">arrow_back</span>
+            <i class="bi bi-arrow-left"></i>
             <span class="font-bold text-sm">Kembali ke Tagihan</span>
         </a>
         <button onclick="window.print()"
             class="px-8 py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm shadow-xl hover:opacity-90 transition-all flex items-center gap-2">
-            <span class="material-symbols-outlined">print</span>
+            <i class="bi bi-printer"></i>
             Cetak PDF
         </button>
     </div>
@@ -73,7 +72,7 @@
             <div class="flex items-center gap-6">
                 {{-- Logo Resmi Zay Cell --}}
                 <img src="{{ asset('Icons.webp') }}" alt="Logo Zay Cell"
-                    class="w-20 h-20 object-contain shadow-sm rounded-xl">
+                    class="w-20 h-20 object-contain shadow-sm rounded-xl" loading="lazy" decoding="async">
                 <div>
                     <h1 class="text-3xl font-black text-slate-900 font-headline tracking-tighter uppercase">Zay Cell</h1>
                     <p class="text-xs font-bold text-slate-500 uppercase tracking-[0.3em]">Toko Pengajuan Gadai</p>
@@ -130,7 +129,7 @@
             <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Rincian Barang Gadai</h3>
             <div class="flex items-start gap-6 bg-slate-50 p-6 rounded-2xl border border-slate-100">
                 <div class="w-24 h-24 rounded-xl overflow-hidden bg-white shadow-sm flex-shrink-0">
-                    <img src="{{ asset('storage/' . $tagihan->foto_barang_1) }}" class="w-full h-full object-cover" alt="Barang gadai">
+                    <img src="{{ asset('storage/' . $tagihan->foto_barang_1) }}" class="w-full h-full object-cover" alt="Barang gadai" loading="lazy" decoding="async">
                 </div>
                 <div class="flex-1 space-y-2">
                     <p class="text-lg font-black text-slate-900 uppercase leading-snug">{{ $tagihan->deskripsi_barang }}</p>

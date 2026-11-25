@@ -72,7 +72,7 @@ Search: real-time cari nama nasabah, barang, kode booking
         {{-- [KOMENTAR INDO] Search Bar dengan ikon dan tombol clear --}}
         <div class="relative mb-4">
             {{-- Ikon kaca pembesar di sisi kiri --}}
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] pointer-events-none select-none">search</span>
+            <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] pointer-events-none select-none"></i>
             <input
                 type="text"
                 x-model="searchQuery"
@@ -86,7 +86,7 @@ Search: real-time cari nama nasabah, barang, kode booking
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition"
                 style="display: none;"
             >
-                <span class="material-symbols-outlined text-[16px]">close</span>
+                <i class="bi bi-x-lg text-[16px]"></i>
             </button>
         </div>
 
@@ -94,7 +94,7 @@ Search: real-time cari nama nasabah, barang, kode booking
             {{-- Tampilan kosong jika belum ada chat sama sekali --}}
             <div class="bg-white rounded-xl p-8 text-center border border-slate-100 shadow-sm">
                 <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <span class="material-symbols-outlined text-blue-400 text-2xl">forum</span>
+                    <i class="bi bi-chat-left-text text-blue-400 text-2xl"></i>
                 </div>
                 <h3 class="text-sm font-black text-slate-900 mb-1">Tidak Ada Percakapan</h3>
                 <p class="text-xs text-slate-400 font-medium">Belum ada pengajuan gadai dari nasabah untuk filter ini.</p>
@@ -152,7 +152,7 @@ Search: real-time cari nama nasabah, barang, kode booking
                         <div class="relative px-3 md:px-4 flex-shrink-0 z-10">
                             <button @click.prevent.stop="showDropdown = !showDropdown"
                                     class="text-slate-400 hover:text-slate-600 focus:outline-none p-1.5 rounded-full hover:bg-slate-100 transition active:scale-95">
-                                <span class="material-symbols-outlined text-sm block">more_vert</span>
+                                <i class="bi bi-three-dots-vertical text-sm block"></i>
                             </button>
 
                             {{-- Dropdown menu opsi hapus --}}
@@ -163,7 +163,7 @@ Search: real-time cari nama nasabah, barang, kode booking
                                  class="absolute right-0 mt-1 w-32 bg-white rounded-lg shadow-lg border border-slate-100 py-1 z-20">
                                 <button @click.prevent.stop="showDeleteModal = true; showDropdown = false"
                                         class="w-full text-left px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-1.5 transition">
-                                    <span class="material-symbols-outlined text-sm">delete</span> Hapus Chat
+                                    <i class="bi bi-trash3 text-sm"></i> Hapus Chat
                                 </button>
                             </div>
                         </div>
@@ -191,7 +191,7 @@ Search: real-time cari nama nasabah, barang, kode booking
                                  x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
 
                                 <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4 border border-red-100">
-                                    <span class="material-symbols-outlined text-3xl">delete_forever</span>
+                                    <i class="bi bi-trash3-fill text-3xl"></i>
                                 </div>
                                 <h3 class="text-base font-black text-slate-900 text-center mb-1.5">Hapus Riwayat Chat?</h3>
                                 <p class="text-xs text-slate-500 text-center mb-6 leading-relaxed">
@@ -223,7 +223,7 @@ Search: real-time cari nama nasabah, barang, kode booking
 
                 {{-- [KOMENTAR INDO] Tampilan "Tidak ditemukan" jika semua baris tersembunyi oleh search --}}
                 <div class="p-8 text-center" x-show="searchQuery.trim() !== '' && !adaHasil" style="display: none;">
-                    <span class="material-symbols-outlined text-3xl text-slate-300 block mb-2">search_off</span>
+                    <i class="bi bi-search text-3xl text-slate-300 block mb-2"></i>
                     <p class="text-xs text-slate-400 font-bold">Tidak ada chat yang cocok dengan "<span x-text="searchQuery"></span>".</p>
                 </div>
             </div>

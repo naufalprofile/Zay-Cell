@@ -17,7 +17,7 @@
                     <p class="text-sm text-slate-500 mt-1 font-medium">Lengkapi data barang jaminan Anda di bawah ini.</p>
                 </div>
                 <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-2xl">description</span>
+                    <i class="bi bi-file-text text-2xl"></i>
                 </div>
             </div>
 
@@ -32,7 +32,7 @@
                         </div>
                         <div class="space-y-2">
                             <label class="text-[11px] font-black uppercase tracking-widest text-slate-400">Nomor WhatsApp</label>
-                            <input type="tel" name="nomor_wa" value="{{ Auth::user()->nomor_wa }}" class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500/30 transition-all font-bold text-slate-900 text-sm" placeholder="+6289xxxx" required oninput="this.value = this.value.replace(/[^0-9+]/g, ''); if(this.value.startsWith('0')) this.value = '+62' + this.value.substring(1); if(this.value.startsWith('62')) this.value = '+' + this.value;">
+                            <input type="tel" name="nomor_wa" value="{{ Auth::user()->nomor_wa }}" class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500/30 transition-all font-bold text-slate-900 text-sm" placeholder="+6289xxxx" required oninput="normalisasiNomorWaInput(this)">
                         </div>
                     </div>
 
@@ -56,7 +56,7 @@
                         <div id="ktpArea" class="group relative bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-4 md:p-5 transition-all hover:border-blue-400 cursor-pointer hover:bg-blue-50/50" onclick="document.getElementById('ktp_input').click()">
                             <div class="flex items-center gap-4">
                                 <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center border border-slate-100 shadow-sm shrink-0 group-hover:scale-110 transition-transform">
-                                    <span class="material-symbols-outlined text-blue-500 text-2xl">badge</span>
+                                    <i class="bi bi-person-vcard text-blue-500 text-2xl"></i>
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <p id="ktpNamaFile" class="text-sm font-black text-slate-900 truncate">Pilih Foto KTP Anda</p>
@@ -73,17 +73,17 @@
                         <p class="text-[11px] text-slate-500 font-medium mb-2">Pilih 3 foto barang dari sisi yang berbeda (Depan, Samping, Belakang).</p>
                         <div class="grid grid-cols-3 gap-3 md:gap-4">
                             <div onclick="document.getElementById('barang1').click()" id="kotakBarang1" class="aspect-square bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-blue-50/50 hover:border-blue-400 transition-all group">
-                                <span id="ikonBarang1" class="material-symbols-outlined text-slate-300 text-3xl group-hover:text-blue-500 transition-colors group-hover:scale-110">add_a_photo</span>
+                                <i id="ikonBarang1" class="bi bi-camera text-slate-300 text-3xl group-hover:text-blue-500 transition-colors group-hover:scale-110"></i>
                                 <span id="labelBarang1" class="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest group-hover:text-blue-600">Depan</span>
                                 <input type="file" name="foto_barang_1" accept="image/*" id="barang1" class="hidden" required onchange="document.getElementById('labelBarang1').textContent = 'Terpilih'; document.getElementById('ikonBarang1').textContent = 'check_circle'; document.getElementById('ikonBarang1').classList.replace('text-slate-300', 'text-emerald-500'); document.getElementById('ikonBarang1').classList.replace('group-hover:text-blue-500', 'group-hover:text-emerald-600'); document.getElementById('labelBarang1').classList.replace('group-hover:text-blue-600', 'group-hover:text-emerald-600'); document.getElementById('kotakBarang1').classList.add('border-emerald-200', 'bg-emerald-50/30');">
                             </div>
                             <div onclick="document.getElementById('barang2').click()" id="kotakBarang2" class="aspect-square bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-blue-50/50 hover:border-blue-400 transition-all group">
-                                <span id="ikonBarang2" class="material-symbols-outlined text-slate-300 text-3xl group-hover:text-blue-500 transition-colors group-hover:scale-110">add_a_photo</span>
+                                <i id="ikonBarang2" class="bi bi-camera text-slate-300 text-3xl group-hover:text-blue-500 transition-colors group-hover:scale-110"></i>
                                 <span id="labelBarang2" class="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest group-hover:text-blue-600">Samping</span>
                                 <input type="file" name="foto_barang_2" accept="image/*" id="barang2" class="hidden" required onchange="document.getElementById('labelBarang2').textContent = 'Terpilih'; document.getElementById('ikonBarang2').textContent = 'check_circle'; document.getElementById('ikonBarang2').classList.replace('text-slate-300', 'text-emerald-500'); document.getElementById('ikonBarang2').classList.replace('group-hover:text-blue-500', 'group-hover:text-emerald-600'); document.getElementById('labelBarang2').classList.replace('group-hover:text-blue-600', 'group-hover:text-emerald-600'); document.getElementById('kotakBarang2').classList.add('border-emerald-200', 'bg-emerald-50/30');">
                             </div>
                             <div onclick="document.getElementById('barang3').click()" id="kotakBarang3" class="aspect-square bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-blue-50/50 hover:border-blue-400 transition-all group">
-                                <span id="ikonBarang3" class="material-symbols-outlined text-slate-300 text-3xl group-hover:text-blue-500 transition-colors group-hover:scale-110">add_a_photo</span>
+                                <i id="ikonBarang3" class="bi bi-camera text-slate-300 text-3xl group-hover:text-blue-500 transition-colors group-hover:scale-110"></i>
                                 <span id="labelBarang3" class="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest group-hover:text-blue-600">Belakang</span>
                                 <input type="file" name="foto_barang_3" accept="image/*" id="barang3" class="hidden" required onchange="document.getElementById('labelBarang3').textContent = 'Terpilih'; document.getElementById('ikonBarang3').textContent = 'check_circle'; document.getElementById('ikonBarang3').classList.replace('text-slate-300', 'text-emerald-500'); document.getElementById('ikonBarang3').classList.replace('group-hover:text-blue-500', 'group-hover:text-emerald-600'); document.getElementById('labelBarang3').classList.replace('group-hover:text-blue-600', 'group-hover:text-emerald-600'); document.getElementById('kotakBarang3').classList.add('border-emerald-200', 'bg-emerald-50/30');">
                             </div>

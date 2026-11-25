@@ -15,11 +15,11 @@
         {{-- Gambar yang akan di-zoom --}}
         <img id="lightboxImage" src="" alt="Zoom"
             class="max-w-[90vw] max-h-[90vh] object-contain rounded-2xl shadow-2xl transition-transform duration-300 scale-95"
-            onclick="event.stopPropagation()">
+            onclick="event.stopPropagation()" loading="lazy" decoding="async">
         {{-- Tombol tutup (X) --}}
         <button onclick="closeLightbox()"
             class="absolute top-6 right-6 w-10 h-10 bg-white/20 hover:bg-white/30 text-white rounded-full flex items-center justify-center transition-all">
-            <span class="material-symbols-outlined">close</span>
+            <i class="bi bi-x-lg"></i>
         </button>
     </div>
 
@@ -30,7 +30,7 @@
             <div class="flex items-center gap-2 text-sm">
                 <a href="{{ route('admin.dashboard') }}"
                     class="flex items-center gap-1.5 text-slate-500 hover:text-secondary transition-colors font-bold">
-                    <span class="material-symbols-outlined text-sm">arrow_back</span>
+                    <i class="bi bi-arrow-left text-sm"></i>
                     Kembali
                 </a>
                 <span class="text-slate-300">/</span>
@@ -95,7 +95,7 @@
                     {{-- Judul seksi (teks dibesarkan) --}}
                     <div class="flex items-center gap-2 mb-4">
                         <div class="w-9 h-9 bg-secondary/10 text-secondary rounded-xl flex items-center justify-center">
-                            <span class="material-symbols-outlined text-lg">verified</span>
+                            <i class="bi bi-patch-check-fill text-lg"></i>
                         </div>
                         <div>
                             <h3 class="text-base font-bold text-primary">Fase 1: Cek Fisik & Identitas</h3>
@@ -141,7 +141,7 @@
                             {{-- Deskripsi Barang --}}
                             <div class="bg-blue-50 p-3 rounded-xl">
                                 <p class="text-xs font-bold text-secondary flex items-center gap-1.5">
-                                    <span class="material-symbols-outlined text-sm">inventory</span>
+                                    <i class="bi bi-box-seam text-sm"></i>
                                     {{ $gadai->deskripsi_barang }}
                                 </p>
                             </div>
@@ -178,7 +178,7 @@
                     {{-- Judul seksi (teks dibesarkan) --}}
                     <div class="flex items-center gap-2 mb-4">
                         <div class="w-9 h-9 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
-                            <span class="material-symbols-outlined text-lg">account_balance</span>
+                            <i class="bi bi-bank text-lg"></i>
                         </div>
                         <div>
                             <h3 class="text-base font-bold text-primary">Fase 2: Input Finansial & Pencairan</h3>
@@ -246,7 +246,7 @@
                             class="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4 relative overflow-hidden">
                             {{-- Ikon dekoratif latar --}}
                             <div class="absolute right-0 top-0 opacity-5 -translate-y-1/2 translate-x-1/2">
-                                <span class="material-symbols-outlined text-[8rem]">calculate</span>
+                                <i class="bi bi-calculator text-[8rem]"></i>
                             </div>
 
                             {{-- Display Total Tebus & Jatuh Tempo --}}
@@ -284,7 +284,7 @@
                                         {{-- Ikon panah kustom --}}
                                         <div
                                             class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-hover:text-secondary transition-colors">
-                                            <span class="material-symbols-outlined text-sm">expand_more</span>
+                                            <i class="bi bi-chevron-down text-sm"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -309,7 +309,7 @@
                 <section class="bg-slate-900 rounded-2xl p-4 text-white relative overflow-hidden">
                     {{-- Ikon dekoratif latar --}}
                     <div class="absolute top-0 right-0 p-6 opacity-10">
-                        <span class="material-symbols-outlined text-5xl">campaign</span>
+                        <i class="bi bi-megaphone text-5xl"></i>
                     </div>
 
                     {{-- Judul monitoring (teks dibesarkan sedikit) --}}
@@ -338,7 +338,7 @@
                         <a href="https://api.whatsapp.com/send?phone={{ $nomorWaInternasional }}&text={{ urlencode('Halo ' . ($gadai->pemilik->nama_lengkap ?? 'Nasabah') . ', barang ' . $gadai->deskripsi_barang . ' Anda akan jatuh tempo pada ' . ($gadai->tanggal_jatuh_tempo ? $gadai->tanggal_jatuh_tempo->format('d/m/Y') : '-') . '. Silakan lakukan penebusan.') }}"
                             target="_blank"
                             class="w-full flex items-center justify-center gap-2 py-3 bg-emerald-500 text-white rounded-xl font-black text-[9px] uppercase tracking-widest hover:bg-emerald-600 transition-all shadow-xl shadow-emerald-900/20">
-                            <span class="material-symbols-outlined text-sm">message</span>
+                            <i class="bi bi-chat-text text-sm"></i>
                             Kirim Pengingat WA
                         </a>
                     </div>
@@ -350,7 +350,7 @@
                     {{-- Header Chat --}}
                     <div class="p-3 border-b border-slate-50 flex items-center gap-2">
                         <div class="w-8 h-8 bg-secondary/10 rounded-xl flex items-center justify-center">
-                            <span class="material-symbols-outlined text-secondary text-base">forum</span>
+                            <i class="bi bi-chat-left-text text-secondary text-base"></i>
                         </div>
                         <div>
                             <h4 class="text-sm font-black tracking-tight">Log Negosiasi</h4>
@@ -387,7 +387,7 @@
                         @empty
                             {{-- Tampilan kosong jika belum ada pesan --}}
                             <div class="flex flex-col items-center justify-center h-full text-center p-6">
-                                <span class="material-symbols-outlined text-slate-200 text-3xl mb-1.5">chat_bubble</span>
+                                <i class="bi bi-chat-dots text-slate-200 text-3xl mb-1.5"></i>
                                 <p class="text-xs text-slate-300 font-medium italic">Belum ada riwayat percakapan.</p>
                             </div>
                         @endforelse
@@ -401,7 +401,7 @@
                                 class="flex-1 bg-slate-50 border-none rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-secondary transition-all outline-none">
                             <button type="submit"
                                 class="w-9 h-9 bg-secondary text-white rounded-xl shadow-lg shadow-secondary/20 flex items-center justify-center hover:scale-105 active:scale-95 transition-all">
-                                <span class="material-symbols-outlined text-sm">send</span>
+                                <i class="bi bi-send text-sm"></i>
                             </button>
                         </form>
                     </div>

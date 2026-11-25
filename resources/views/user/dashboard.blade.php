@@ -36,7 +36,7 @@ Ramping & ringkas sesuai request.
             {{-- [KOMENTAR INDO] Card Pinjaman Aktif --}}
             <div class="bg-white p-5 rounded-xl shadow-[0_10px_30px_rgba(9,20,38,0.02)] group relative overflow-hidden border border-slate-50">
                 <div class="absolute -right-4 -top-4 text-blue-50 opacity-10 transition-transform duration-500 group-hover:scale-125">
-                    <span class="material-symbols-outlined text-8xl">payments</span>
+                    <i class="bi bi-cash-stack text-8xl"></i>
                 </div>
                 <div class="relative z-10">
                     <span class="text-[9px] font-bold text-blue-600 uppercase tracking-[0.2em] mb-2 block">Pinjaman Aktif</span>
@@ -64,7 +64,7 @@ Ramping & ringkas sesuai request.
                 <div class="mt-3 flex -space-x-2">
                     @foreach($daftarGadai->where('status', 'menunggu')->take(3) as $item)
                         <div class="w-7 h-7 rounded-full bg-slate-100 border-2 border-white overflow-hidden shadow-sm">
-                            <img src="{{ asset('storage/' . $item->foto_barang_1) }}" class="w-full h-full object-cover">
+                            <img src="{{ asset('storage/' . $item->foto_barang_1) }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
                         </div>
                     @endforeach
                     @if($daftarGadai->where('status', 'menunggu')->count() > 3)
@@ -87,7 +87,7 @@ Ramping & ringkas sesuai request.
                         <span class="text-[10px] font-bold text-white/50">Total Selamanya</span>
                     </div>
                     <a href="{{ route('user.gadai.buat') }}" class="mt-4 text-[10px] font-bold text-white flex items-center gap-1 hover:gap-3 transition-all uppercase tracking-wider">
-                        Gadai Barang Lagi <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                        Gadai Barang Lagi <i class="bi bi-arrow-right text-xs"></i>
                     </a>
                 </div>
             </div>
@@ -110,7 +110,7 @@ Ramping & ringkas sesuai request.
                 @if($pengajuanTerbaru->isEmpty())
                     <div class="py-6 text-center space-y-2">
                         <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto">
-                            <span class="material-symbols-outlined text-slate-200 text-2xl">inventory_2</span>
+                            <i class="bi bi-box-seam text-slate-200 text-2xl"></i>
                         </div>
                         <p class="text-slate-400 text-xs font-medium">Belum ada riwayat pengajuan gadai.</p>
                     </div>
@@ -130,7 +130,7 @@ Ramping & ringkas sesuai request.
                                         <td class="py-4 px-3">
                                             <div class="flex items-center gap-3">
                                                 <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center overflow-hidden shadow-sm shrink-0">
-                                                    <img src="{{ asset('storage/' . $gadai->foto_barang_1) }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                                    <img src="{{ asset('storage/' . $gadai->foto_barang_1) }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" loading="lazy" decoding="async">
                                                 </div>
                                                 <div class="min-w-0">
                                                     <p class="text-xs font-black text-slate-900 truncate max-w-[150px]">{{ $gadai->deskripsi_barang }}</p>
@@ -153,7 +153,7 @@ Ramping & ringkas sesuai request.
                                         </td>
                                         <td class="py-4 px-3 text-right">
                                             <a href="{{ route('user.detail', $gadai->id) }}" class="inline-flex items-center justify-center w-8 h-8 bg-slate-900 text-white rounded-lg hover:bg-blue-600 transition shadow-sm group-hover:-translate-y-0.5">
-                                                <span class="material-symbols-outlined text-xs">visibility</span>
+                                                <i class="bi bi-eye text-xs"></i>
                                             </a>
                                         </td>
                                     </tr>
@@ -169,12 +169,12 @@ Ramping & ringkas sesuai request.
                 {{-- [KOMENTAR INDO] Purna Jual Card --}}
                 <div class="bg-slate-900 text-white p-5 rounded-xl shadow-md relative overflow-hidden">
                     <div class="absolute bottom-0 right-0 opacity-10 translate-x-1/4 translate-y-1/4">
-                        <span class="material-symbols-outlined text-8xl">verified</span>
+                        <i class="bi bi-patch-check-fill text-8xl"></i>
                     </div>
                     <h4 class="text-base font-black mb-2 tracking-tighter">Purna Jual Aman</h4>
                     <p class="text-xs text-slate-400 mb-3 leading-relaxed font-medium">Barang jaminan Anda diasuransikan sepenuhnya selama masa gadai berlangsung.</p>
                     <div class="flex items-center gap-2 text-[9px] font-black text-blue-400 tracking-wider">
-                        <span class="material-symbols-outlined text-xs">security</span>
+                        <i class="bi bi-shield-check text-xs"></i>
                         TERPROTEKSI 100%
                     </div>
                 </div>
@@ -183,7 +183,7 @@ Ramping & ringkas sesuai request.
                 <div class="bg-white p-5 rounded-xl border border-slate-50 shadow-[0_10px_30px_rgba(9,20,38,0.02)]">
                     <div class="flex flex-col items-center text-center space-y-3">
                         <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center">
-                            <span class="material-symbols-outlined text-blue-600 text-2xl font-light">forum</span>
+                            <i class="bi bi-chat-left-text text-blue-600 text-2xl font-light"></i>
                         </div>
                         <div class="space-y-0.5">
                             <h4 class="font-black text-slate-900 text-sm tracking-tight">Butuh Bantuan?</h4>

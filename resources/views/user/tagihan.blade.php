@@ -26,7 +26,7 @@ dengan indikator warna jatuh tempo:
             {{-- Input Search --}}
             <div class="relative flex-1">
                 <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
-                    <span class="material-symbols-outlined text-slate-400 text-[20px]">search</span>
+                    <i class="bi bi-search text-slate-400 text-[20px]"></i>
                 </div>
                 <input type="text" name="search" value="{{ request('search') }}"
                     class="w-full bg-white border border-slate-100 text-slate-900 text-[13px] font-semibold rounded-full focus:ring-4 focus:ring-blue-100 focus:border-blue-500 block pl-11 py-2.5 transition shadow-sm"
@@ -50,7 +50,7 @@ dengan indikator warna jatuh tempo:
         {{-- State kosong: tidak ada tagihan aktif --}}
         <div class="bg-white rounded-[2.5rem] p-16 text-center border border-slate-50 shadow-sm">
             <div class="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                <span class="material-symbols-outlined text-emerald-400 text-4xl">check_circle</span>
+                <i class="bi bi-check-circle text-emerald-400 text-4xl"></i>
             </div>
             <h3 class="text-lg font-black text-slate-900 mb-2">Tidak Ada Tagihan</h3>
             <p class="text-sm text-slate-400 font-medium">Anda tidak memiliki pinjaman aktif saat ini. Semua aman!</p>
@@ -70,21 +70,21 @@ dengan indikator warna jatuh tempo:
                         $warnaBadge = 'bg-red-100 text-red-700';
                         $warnaProgress = 'bg-red-500';
                         $labelStatus = 'LEWAT ' . abs($sisaHari) . ' HARI';
-                        $iconStatus = 'warning';
+                        $iconStatus = 'bi-exclamation-triangle';
                     } elseif ($sisaHari <= 2) {
                         // KUNING: Mendekati jatuh tempo (≤2 hari)
                         $warnaCard = 'border-amber-200 bg-amber-50/30';
                         $warnaBadge = 'bg-amber-100 text-amber-700 animate-pulse';
                         $warnaProgress = 'bg-amber-500';
                         $labelStatus = 'SISA ' . $sisaHari . ' HARI';
-                        $iconStatus = 'schedule';
+                        $iconStatus = 'bi-clock';
                     } else {
                         // BIRU: Masih aman (>2 hari)
                         $warnaCard = 'border-blue-100 bg-white';
                         $warnaBadge = 'bg-blue-100 text-blue-700';
                         $warnaProgress = 'bg-blue-500';
                         $labelStatus = 'SISA ' . $sisaHari . ' HARI';
-                        $iconStatus = 'verified';
+                        $iconStatus = 'bi-patch-check-fill';
                     }
 
                     // Hitung total yang harus ditebus (pinjaman + bunga)
@@ -102,7 +102,7 @@ dengan indikator warna jatuh tempo:
                         <div class="flex items-center gap-4 w-full lg:w-48 flex-shrink-0">
                             <div class="w-14 h-14 rounded-[1rem] overflow-hidden bg-slate-100 shadow-sm flex-shrink-0">
                                 <img src="{{ asset('storage/' . $tagihan->foto_barang_1) }}"
-                                     class="w-full h-full object-cover" alt="Barang gadai">
+                                     class="w-full h-full object-cover" alt="Barang gadai" loading="lazy" decoding="async">
                             </div>
                             <div class="min-w-0 flex-1">
                                 <h3 class="text-sm font-black text-slate-900 truncate">{{ $tagihan->deskripsi_barang }}</h3>
@@ -133,20 +133,20 @@ dengan indikator warna jatuh tempo:
                         {{-- Badge Status Warna & Aksi --}}
                         <div class="flex items-center justify-end gap-3 flex-shrink-0 relative">
                             <span class="{{ $warnaBadge }} px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 shadow-sm">
-                                <span class="material-symbols-outlined text-[14px]">{{ $iconStatus }}</span>
+                                <i class="bi {{ $iconStatus }} text-[14px]"></i>
                                 {{ $labelStatus }}
                             </span>
 
                             {{-- Tombol Titik Tiga & Dropdown --}}
                             <div class="dropdown-container relative">
                                 <button type="button" onclick="toggleDropdown('dropdown-{{ $tagihan->id }}')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-50 transition focus:outline-none flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-[20px]">more_vert</span>
+                                    <i class="bi bi-three-dots-vertical text-[20px]"></i>
                                 </button>
 
                                 {{-- Dropdown Menu --}}
                                 <div id="dropdown-{{ $tagihan->id }}" class="dropdown-menu hidden absolute right-0 top-10 w-40 bg-white rounded-2xl shadow-xl border border-slate-100 z-10 overflow-hidden origin-top-right">
                                     <a href="{{ route('user.tagihan.pdf', $tagihan->id) }}" target="_blank" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition">
-                                        <span class="material-symbols-outlined text-[18px] text-slate-400">picture_as_pdf</span>
+                                        <i class="bi bi-file-earmark-pdf text-[18px] text-slate-400"></i>
                                         Cetak PDF
                                     </a>
                                 </div>

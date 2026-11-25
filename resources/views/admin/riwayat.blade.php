@@ -24,13 +24,13 @@ Ringkasan: total pendapatan bunga + jumlah transaksi selesai
                     {{-- Tombol PDF --}}
                     <a href="{{ route('admin.riwayat.pdf', request()->all()) }}" target="_blank"
                        class="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold shadow-md shadow-slate-100 hover:scale-105 active:scale-95 transition-all">
-                        <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
+                        <i class="bi bi-file-earmark-pdf text-sm"></i>
                         Cetak PDF
                     </a>
                     {{-- Tombol Excel (CSV) --}}
                     <a href="{{ route('admin.riwayat.excel', request()->all()) }}"
                        class="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-50 hover:scale-105 active:scale-95 transition-all">
-                        <span class="material-symbols-outlined text-sm">description</span>
+                        <i class="bi bi-file-text text-sm"></i>
                         Ekspor Excel
                     </a>
                 </div>
@@ -46,7 +46,7 @@ Ringkasan: total pendapatan bunga + jumlah transaksi selesai
                         
                         {{-- Input Pencarian Teks --}}
                         <div class="relative flex-1">
-                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+                            <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                             <input
                                 name="cari"
                                 value="{{ request('cari') }}"
@@ -174,7 +174,7 @@ Ringkasan: total pendapatan bunga + jumlah transaksi selesai
                                             <div class="relative">
                                                 <button @click="showDropdown = !showDropdown" @click.outside="showDropdown = false"
                                                     class="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors flex items-center justify-center">
-                                                    <span class="material-symbols-outlined text-lg">more_vert</span>
+                                                    <i class="bi bi-three-dots-vertical text-lg"></i>
                                                 </button>
 
                                                 <!-- Dropdown Menu -->
@@ -188,7 +188,7 @@ Ringkasan: total pendapatan bunga + jumlah transaksi selesai
                                                      class="absolute right-0 mt-2 w-36 bg-white rounded-xl shadow-lg border border-slate-100 z-40 overflow-hidden text-left">
                                                     <button @click="showDeleteModal = true; showDropdown = false"
                                                         class="w-full px-4 py-2.5 text-[11px] font-bold text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors text-left">
-                                                        <span class="material-symbols-outlined text-sm">delete</span>
+                                                        <i class="bi bi-trash3 text-sm"></i>
                                                         Hapus Data
                                                     </button>
                                                 </div>
@@ -220,7 +220,7 @@ Ringkasan: total pendapatan bunga + jumlah transaksi selesai
                                                  x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
                                                 
                                                 <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4 border border-red-100">
-                                                    <span class="material-symbols-outlined text-3xl">delete_forever</span>
+                                                    <i class="bi bi-trash3-fill text-3xl"></i>
                                                 </div>
                                                 <h3 class="text-base font-black text-slate-900 text-center mb-1.5">Hapus Data Riwayat?</h3>
                                                 <p class="text-xs text-slate-500 text-center mb-6 leading-relaxed">Anda yakin ingin menghapus <strong>{{ $riwayat->deskripsi_barang }}</strong> milik <strong>{{ $riwayat->pemilik->nama_lengkap ?? 'Nasabah' }}</strong>? Data yang dihapus tidak bisa dikembalikan.</p>

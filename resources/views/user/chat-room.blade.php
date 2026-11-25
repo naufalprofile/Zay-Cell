@@ -18,7 +18,7 @@ Fitur utama:
     {{-- Breadcrumb Navigasi --}}
     <div class="flex items-center gap-2 text-xs">
         <a href="{{ route('user.chat') }}" class="text-slate-400 hover:text-blue-600 transition font-bold flex items-center gap-1">
-            <span class="material-symbols-outlined text-sm">arrow_back</span>
+            <i class="bi bi-arrow-left text-sm"></i>
             Kembali
         </a>
         <span class="text-slate-300">/</span>
@@ -53,16 +53,16 @@ Fitur utama:
                             <div class="relative opacity-0 group-hover/msg:opacity-100 transition-opacity dropdown-msg-container">
                                 <button onclick="toggleMsgDropdown(event, {{ $pesan->id }})" 
                                         class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 transition focus:outline-none">
-                                    <span class="material-symbols-outlined text-[16px] block">more_vert</span>
+                                    <i class="bi bi-three-dots-vertical text-[16px] block"></i>
                                 </button>
                                 <div id="dropdown-msg-{{ $pesan->id }}" class="hidden absolute right-0 mt-1 w-28 bg-white rounded-lg shadow-lg border border-slate-100 py-1 z-10">
                                     <button onclick="mulaiEditPesan({{ $pesan->id }}, '{{ addslashes($pesan->isi_pesan) }}')" 
                                             class="w-full text-left px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-1 transition">
-                                        <span class="material-symbols-outlined text-xs">edit</span> Edit
+                                        <i class="bi bi-pencil-square text-xs"></i> Edit
                                     </button>
                                     <button onclick="hapusPesan({{ $pesan->id }})" 
                                             class="w-full text-left px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-1 transition">
-                                        <span class="material-symbols-outlined text-xs">delete</span> Hapus
+                                        <i class="bi bi-trash3 text-xs"></i> Hapus
                                     </button>
                                 </div>
                             </div>
@@ -70,7 +70,7 @@ Fitur utama:
                             {{-- Bubble Pesan --}}
                             <div id="msg-content-{{ $pesan->id }}" class="bg-blue-600 text-white py-2.5 px-4 rounded-2xl rounded-tr-none shadow-md">
                                 @if($pesan->file_gambar)
-                                    <img src="{{ asset('storage/' . $pesan->file_gambar) }}" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">
+                                    <img src="{{ asset('storage/' . $pesan->file_gambar) }}" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)" loading="lazy" decoding="async">
                                 @endif
                                 @if($pesan->isi_pesan)
                                     <p class="text-sm leading-relaxed msg-text">{{ $pesan->isi_pesan }}</p>
@@ -85,7 +85,7 @@ Fitur utama:
                         <span class="text-[9px] font-bold text-blue-600 mb-1 ml-1 uppercase">Admin Zay Cell</span>
                         <div class="max-w-[85%] bg-slate-100 text-slate-800 py-2.5 px-4 rounded-2xl rounded-tl-none border border-slate-200">
                             @if($pesan->file_gambar)
-                                <img src="{{ asset('storage/' . $pesan->file_gambar) }}" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">
+                                <img src="{{ asset('storage/' . $pesan->file_gambar) }}" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)" loading="lazy" decoding="async">
                             @endif
                             @if($pesan->isi_pesan)
                                 <p class="text-sm leading-relaxed font-medium">{{ $pesan->isi_pesan }}</p>
@@ -115,9 +115,9 @@ Fitur utama:
         {{-- Preview Gambar sebelum Kirim --}}
         <div id="imagePreviewContainer" class="hidden px-4 py-2 border-t border-slate-100 bg-slate-50/50 flex items-center gap-4">
             <div class="relative w-16 h-16 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-                <img id="imagePreview" src="" class="w-full h-full object-cover">
+                <img id="imagePreview" src="" class="w-full h-full object-cover" loading="lazy" decoding="async">
                 <button type="button" onclick="cancelImage()" class="absolute top-1 right-1 bg-red-500 text-white rounded-full p-0.5 shadow-md">
-                    <span class="material-symbols-outlined text-[12px] block">close</span>
+                    <i class="bi bi-x-lg text-[12px] block"></i>
                 </button>
             </div>
             <p class="text-[10px] text-slate-500 italic">Gambar siap dikirim (dalam KB)...</p>
@@ -128,10 +128,10 @@ Fitur utama:
             {{-- [KOMENTAR INDO] Banner Mode Edit yang muncul ketika nasabah sedang mengedit pesan --}}
             <div id="editModeBanner" class="hidden flex items-center justify-between bg-blue-50 px-4 py-2 border border-blue-100 rounded-2xl text-xs font-bold text-blue-700 mb-2 transition-all">
                 <span class="flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-sm">edit</span> Mengedit pesan...
+                    <i class="bi bi-pencil-square text-sm"></i> Mengedit pesan...
                 </span>
                 <button type="button" onclick="batalEditMode()" class="text-blue-500 hover:text-blue-700 focus:outline-none">
-                    <span class="material-symbols-outlined text-sm block">close</span>
+                    <i class="bi bi-x-lg text-sm block"></i>
                 </button>
             </div>
 
@@ -140,7 +140,7 @@ Fitur utama:
                 {{-- Tombol Lampiran Gambar --}}
                 <button type="button" id="btnLampiran" onclick="document.getElementById('inputGambar').click()" 
                         class="p-3 text-slate-400 hover:text-blue-600 transition-colors active:scale-95 flex-shrink-0">
-                    <span class="material-symbols-outlined text-xl block">image</span>
+                    <i class="bi bi-image text-xl block"></i>
                 </button>
                 <input type="file" id="inputGambar" accept="image/*" class="hidden">
 
@@ -150,7 +150,7 @@ Fitur utama:
                 
                 <button type="submit" id="btnKirim"
                         class="p-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition shadow-lg shadow-blue-100 active:scale-95 flex-shrink-0">
-                    <span class="material-symbols-outlined text-lg block">send</span>
+                    <i class="bi bi-send text-lg block"></i>
                 </button>
             </form>
         </div>
@@ -408,14 +408,14 @@ Fitur utama:
                 // Dropdown menu edit pesan (Tampil jika kursor diarahkan ke bubble pesan)
                 html += '    <div class="relative opacity-0 group-hover\/msg:opacity-100 transition-opacity dropdown-msg-container">';
                 html += '      <button onclick="toggleMsgDropdown(event, ' + p.id + ')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 transition focus:outline-none">';
-                html += '        <span class="material-symbols-outlined text-[16px] block">more_vert</span>';
+                html += '        <i class="bi bi-three-dots-vertical text-[16px] block"></i>';
                 html += '      </button>';
                 html += '      <div id="dropdown-msg-' + p.id + '" class="hidden absolute right-0 mt-1 w-28 bg-white rounded-lg shadow-lg border border-slate-100 py-1 z-10">';
                 html += '        <button onclick="mulaiEditPesan(' + p.id + ', \'' + escapedPesan + '\')" class="w-full text-left px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-1 transition">';
-                html += '          <span class="material-symbols-outlined text-xs">edit</span> Edit';
+                html += '          <i class="bi bi-pencil-square text-xs"></i> Edit';
                 html += '        </button>';
                 html += '        <button onclick="hapusPesan(' + p.id + ')" class="w-full text-left px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-1 transition">';
-                html += '          <span class="material-symbols-outlined text-xs">delete</span> Hapus';
+                html += '          <i class="bi bi-trash3 text-xs"></i> Hapus';
                 html += '        </button>';
                 html += '      </div>';
                 html += '    </div>';
@@ -423,7 +423,7 @@ Fitur utama:
                 // Bubble Chat
                 html += '    <div id="msg-content-' + p.id + '" class="bg-blue-600 text-white py-2.5 px-4 rounded-2xl rounded-tr-none shadow-md">';
                 if(p.file_gambar) {
-                    html += '    <img src="'+p.file_gambar+'" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">';
+                    html += '    <img src="'+p.file_gambar+'" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)" loading="lazy" decoding="async">';
                 }
                 if(p.isi_pesan) {
                     html += '    <p class="text-sm leading-relaxed msg-text">' + p.isi_pesan + '</p>';
@@ -439,7 +439,7 @@ Fitur utama:
                 html += '  <span class="text-[9px] font-bold text-blue-600 mb-1 ml-1 uppercase">' + p.nama_pengirim + '</span>';
                 html += '  <div class="max-w-[85%] bg-slate-100 text-slate-800 py-2.5 px-4 rounded-2xl rounded-tl-none border border-slate-200">';
                 if(p.file_gambar) {
-                    html += '    <img src="'+p.file_gambar+'" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">';
+                    html += '    <img src="'+p.file_gambar+'" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)" loading="lazy" decoding="async">';
                 }
                 if(p.isi_pesan) {
                     html += '    <p class="text-sm leading-relaxed font-medium">' + p.isi_pesan + '</p>';

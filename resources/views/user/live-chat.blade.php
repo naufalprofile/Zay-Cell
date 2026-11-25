@@ -29,12 +29,12 @@ Badge merah menunjukkan jumlah pesan belum dibaca dari admin.
         {{-- State kosong --}}
         <div class="bg-white rounded-[2.5rem] p-16 text-center border border-slate-50 shadow-sm">
             <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                <span class="material-symbols-outlined text-blue-400 text-4xl">forum</span>
+                <i class="bi bi-chat-left-text text-blue-400 text-4xl"></i>
             </div>
             <h3 class="text-lg font-black text-slate-900 mb-2">Belum Ada Percakapan</h3>
             <p class="text-sm text-slate-400 font-medium mb-6">Ajukan gadai terlebih dahulu, lalu Anda bisa chat dengan Admin.</p>
             <a href="/#ajukan" class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-2xl font-bold text-sm hover:bg-blue-700 transition shadow-lg shadow-blue-200">
-                <span class="material-symbols-outlined text-sm">add</span>
+                <i class="bi bi-plus text-sm"></i>
                 Ajukan Gadai Baru
             </a>
         </div>
@@ -59,7 +59,7 @@ Badge merah menunjukkan jumlah pesan belum dibaca dari admin.
                         <div class="w-14 h-14 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 shadow-sm">
                             <img src="{{ asset('storage/' . $gadai->foto_barang_1) }}"
                                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                                 alt="Barang gadai">
+                                 alt="Barang gadai" loading="lazy" decoding="async">
                         </div>
 
                         {{-- Info Barang --}}
@@ -94,7 +94,7 @@ Badge merah menunjukkan jumlah pesan belum dibaca dari admin.
                     <div class="relative px-5 md:px-6 flex-shrink-0 z-10">
                         <button @click.prevent.stop="showDropdown = !showDropdown" 
                                 class="text-slate-400 hover:text-slate-600 focus:outline-none p-2 rounded-full hover:bg-slate-100 transition active:scale-95">
-                            <span class="material-symbols-outlined text-base block">more_vert</span>
+                            <i class="bi bi-three-dots-vertical text-base block"></i>
                         </button>
                         
                         {{-- Dropdown Menu --}}
@@ -105,7 +105,7 @@ Badge merah menunjukkan jumlah pesan belum dibaca dari admin.
                              class="absolute right-0 mt-1 w-32 bg-white rounded-lg shadow-lg border border-slate-100 py-1 z-20">
                             <button @click.prevent.stop="showDeleteModal = true; showDropdown = false" 
                                     class="w-full text-left px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-1.5 transition">
-                                <span class="material-symbols-outlined text-sm">delete</span> Hapus Chat
+                                <i class="bi bi-trash3 text-sm"></i> Hapus Chat
                             </button>
                         </div>
                     </div>
@@ -135,7 +135,7 @@ Badge merah menunjukkan jumlah pesan belum dibaca dari admin.
                              x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
                             
                             <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4 border border-red-100">
-                                <span class="material-symbols-outlined text-3xl">delete_forever</span>
+                                <i class="bi bi-trash3-fill text-3xl"></i>
                             </div>
                             <h3 class="text-base font-black text-slate-900 text-center mb-1.5">Hapus Riwayat Chat?</h3>
                             <p class="text-xs text-slate-500 text-center mb-6 leading-relaxed">

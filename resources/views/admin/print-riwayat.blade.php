@@ -11,10 +11,7 @@
         Ini menggantikan script CDN lama agar pencetakan riwayat laporan transaksi 
         berjalan dengan cepat tanpa bergantung pada koneksi internet ke CDN.
     -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&display=swap"
-        rel="stylesheet">
+    <x-vite-assets />
 
     <style>
         body {
@@ -62,12 +59,12 @@
     <div class="max-w-6xl mx-auto mb-6 flex justify-between items-center no-print">
         <a href="{{ route('admin.riwayat') }}"
             class="flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors">
-            <span class="material-symbols-outlined">arrow_back</span>
+            <i class="bi bi-arrow-left"></i>
             <span class="font-bold text-sm">Kembali ke Dashboard</span>
         </a>
         <button onclick="window.print()"
             class="px-8 py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm shadow-xl hover:opacity-90 transition-all flex items-center gap-2">
-            <span class="material-symbols-outlined">print</span>
+            <i class="bi bi-printer"></i>
             Cetak Dokumen
         </button>
     </div>
@@ -81,7 +78,7 @@
             <div class="flex items-center gap-6">
                 {{-- Logo Resmi Zay Cell --}}
                 <img src="{{ asset('Icons.webp') }}" alt="Logo Zay Cell"
-                    class="w-20 h-20 object-contain shadow-sm rounded-xl">
+                    class="w-20 h-20 object-contain shadow-sm rounded-xl" loading="lazy" decoding="async">
                 <div>
                     <h1 class="text-3xl font-black text-slate-900 font-headline tracking-tighter uppercase">Zay Cell
                     </h1>

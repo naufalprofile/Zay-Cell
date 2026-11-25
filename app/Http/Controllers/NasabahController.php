@@ -271,9 +271,8 @@ class NasabahController extends Controller
     {
         $pengguna = Auth::user();
         
-        // [KOMENTAR INDO] Ambil plain password dari session untuk ditampilkan di form (jika ada)
-        // Jika tidak ada di session, fallback menggunakan PIN default "123456"
-        $plainPassword = session('user_plain_password', '123456');
+        // [KOMENTAR INDO] Ambil plain password dari session untuk ditampilkan di form (jika tersedia)
+        $plainPassword = session('user_plain_password', '');
 
         return view('user.profil', compact('pengguna', 'plainPassword'));
     }
@@ -283,37 +282,34 @@ class NasabahController extends Controller
     // ============================================================
     // Validasi server-side:
     // - Nama      : wajib huruf (unicode) & spasi saja
-    // - Nomor WA  : wajib angka saja
-    // - Password  : opsional, tepat 6 karakter jika diisi (bebas karakter)
+    // - Nomor WA  : wajib angka / format +62
+    // - Password  : opsional, minimal 6 karakter jika diisi
     // ============================================================
     public function updateProfil(Request $request)
     {
         $pengguna = Auth::user();
 
-        // [KOMENTAR INDO] Validasi input dengan regex ketat + pesan error Bahasa Indonesia
+        // [KOMENTAR INDO] Validasi input dengan pesan error Bahasa Indonesia
         $request->validate([
-            'nama_lengkap'  => ['required', 'string', 'max:255', 'regex:/^[\pL\s]+$/u'],
+            'nama_lengkap'  => ['required', 'string', 'max:255', 'regex:/^[\pL\s.\'\-]+$/u'],
             'nomor_wa'      => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
-            'password_baru' => ['required', 'string', 'size:6'], // Wajib diisi karena terisi nilai awal
+            'password_baru' => ['nullable', 'string', 'min:6', 'max:255'],
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
             'nama_lengkap.regex'    => 'Nama hanya boleh berisi huruf dan spasi.',
             'nomor_wa.required'     => 'Nomor WhatsApp wajib diisi.',
             'nomor_wa.regex'        => 'Nomor WhatsApp hanya boleh berisi angka.',
-            'password_baru.required' => 'Password/PIN wajib diisi.',
-            'password_baru.size'    => 'Password baru wajib tepat 6 karakter.',
+            'password_baru.min'     => 'Password baru minimal 6 karakter.',
         ]);
 
         // [KOMENTAR INDO] Update nama dan nomor WA
         $pengguna->nama_lengkap = $request->nama_lengkap;
         $pengguna->nomor_wa = $request->nomor_wa;
 
-        // [KOMENTAR INDO] Update password jika password baru diubah (berbeda dari yang tersimpan saat ini)
+        // [KOMENTAR INDO] Update password jika password baru diisi dan berbeda dari yang tersimpan saat ini
         if ($request->filled('password_baru')) {
-            // Cek apakah password_baru berbeda dari password lama menggunakan Hash::check
             if (!Hash::check($request->password_baru, $pengguna->password)) {
                 $pengguna->password = Hash::make($request->password_baru);
-                // Update plain password di session agar data tetap sinkron
                 session()->put('user_plain_password', $request->password_baru);
             }
         }

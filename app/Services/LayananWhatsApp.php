@@ -12,25 +12,18 @@ use Illuminate\Support\Facades\Http;
 class LayananWhatsApp
 {
     /**
-     * Mengirim pesan notifikasi Magic Registration.
-     * 
+     * Mengirim pesan notifikasi penerimaan pengajuan gadai.
+     *
      * @param string $nomor Nomor WA tujuan
      * @param string $nama Nama nasabah
      * @param string $booking Kode booking pengajuan
-     * @param string|null $pin PIN login (hanya jika pendaftaran baru)
      */
-    public function kirimPesanPendaftaran($nomor, $nama, $booking, $pin = null)
+    public function kirimPesanPendaftaran($nomor, $nama, $booking)
     {
         $pesan = "Halo *{$nama}*!\n\n";
         $pesan .= "Pengajuan gadai Anda ({$booking}) telah kami terima.\n";
-        
-        if ($pin) {
-            $pesan .= "Akun Anda telah dibuat otomatis.\n";
-            $pesan .= "Username: {$nomor}\n";
-            $pesan .= "PIN Login: *{$pin}*\n\n";
-        }
-
-        $pesan .= "Admin kami akan segera menghubungi Anda untuk taksiran harga. Simpan PIN Anda baik-baik!\n";
+        $pesan .= "Silakan login ke portal Zay Cell menggunakan Nama Lengkap dan Password akun nasabah Anda untuk memantau progress.\n\n";
+        $pesan .= "Admin kami akan segera menghubungi Anda untuk taksiran harga.\n";
         $pesan .= "-- Zay Cell Pawn System --";
 
         return $this->kirim($nomor, $pesan);

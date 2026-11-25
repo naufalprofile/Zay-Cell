@@ -145,7 +145,7 @@ if (!function_exists('formatSisaWaktu')) {
             {{-- [KOMENTAR INDO] Search Bar — ikon kaca pembesar + input + tombol clear (X) --}}
             <div class="relative">
                 {{-- Ikon kaca pembesar di sisi kiri --}}
-                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] pointer-events-none select-none">search</span>
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] pointer-events-none select-none"></i>
                 <input
                     type="text"
                     x-model="searchQuery"
@@ -159,7 +159,7 @@ if (!function_exists('formatSisaWaktu')) {
                     class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition"
                     style="display: none;"
                 >
-                    <span class="material-symbols-outlined text-[16px]">close</span>
+                    <i class="bi bi-x-lg text-[16px]"></i>
                 </button>
             </div>
 
@@ -167,7 +167,7 @@ if (!function_exists('formatSisaWaktu')) {
                 {{-- [KOMENTAR INDO] Tampilan kosong jika belum ada pinjaman aktif --}}
                 <div class="bg-white rounded-[2rem] p-12 text-center border border-slate-50 shadow-sm mt-4">
                     <div class="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <span class="material-symbols-outlined text-emerald-400 text-4xl">check_circle</span>
+                        <i class="bi bi-check-circle text-emerald-400 text-4xl"></i>
                     </div>
                     <h3 class="text-lg font-black text-slate-900 mb-2">Tidak Ada Pinjaman Aktif</h3>
                     <p class="text-sm text-slate-400 font-medium">Semua pinjaman telah diselesaikan.</p>
@@ -243,9 +243,9 @@ if (!function_exists('formatSisaWaktu')) {
                                         <td class="py-3 px-4">
                                             <span class="{{ $warnaBadge }} inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider whitespace-nowrap">
                                                 @if(str_contains($labelSisa, 'SISA') || str_contains($labelSisa, 'HARI INI'))
-                                                    <span class="material-symbols-outlined text-[13px] flex-shrink-0">schedule</span>
+                                                    <i class="bi bi-clock text-[13px] flex-shrink-0"></i>
                                                 @elseif(str_contains($labelSisa, 'LEWAT'))
-                                                    <span class="material-symbols-outlined text-[13px] flex-shrink-0">warning</span>
+                                                    <i class="bi bi-exclamation-triangle text-[13px] flex-shrink-0"></i>
                                                 @endif
                                                 <span>{{ $labelSisa }}</span>
                                             </span>
@@ -255,7 +255,7 @@ if (!function_exists('formatSisaWaktu')) {
                                             <div class="flex items-center justify-end gap-1">
                                                 <a href="{{ route('admin.detail', $pinjaman->id) }}"
                                                     class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-900 text-white rounded-lg text-[10px] font-bold hover:bg-blue-600 transition shadow-sm">
-                                                    <span class="material-symbols-outlined text-sm">settings</span>
+                                                    <i class="bi bi-gear text-sm"></i>
                                                     Kelola
                                                 </a>
                                                 
@@ -263,7 +263,7 @@ if (!function_exists('formatSisaWaktu')) {
                                                 <div class="relative">
                                                     <button @click="showDropdown = !showDropdown" @click.outside="showDropdown = false"
                                                         class="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors flex items-center justify-center">
-                                                        <span class="material-symbols-outlined text-lg">more_vert</span>
+                                                        <i class="bi bi-three-dots-vertical text-lg"></i>
                                                     </button>
 
                                                     <!-- [KOMENTAR INDO] Dropdown Menu Opsi Hapus -->
@@ -277,7 +277,7 @@ if (!function_exists('formatSisaWaktu')) {
                                                          class="absolute right-0 mt-2 w-36 bg-white rounded-xl shadow-lg border border-slate-100 z-40 overflow-hidden text-left">
                                                         <button @click="showDeleteModal = true; showDropdown = false"
                                                             class="w-full px-4 py-2.5 text-[11px] font-bold text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors text-left">
-                                                            <span class="material-symbols-outlined text-sm">delete</span>
+                                                            <i class="bi bi-trash3 text-sm"></i>
                                                             Hapus Data
                                                         </button>
                                                     </div>
@@ -309,7 +309,7 @@ if (!function_exists('formatSisaWaktu')) {
                                                      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
                                                     
                                                     <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4 border border-red-100">
-                                                        <span class="material-symbols-outlined text-3xl">delete_forever</span>
+                                                        <i class="bi bi-trash3-fill text-3xl"></i>
                                                     </div>
                                                     <h3 class="text-base font-black text-slate-900 text-center mb-1.5">Hapus Data Gadai?</h3>
                                                     <p class="text-xs text-slate-500 text-center mb-6 leading-relaxed">Anda yakin ingin menghapus <strong>{{ $pinjaman->deskripsi_barang }}</strong> milik <strong>{{ $pinjaman->pemilik->nama_lengkap ?? 'Nasabah' }}</strong>? Data yang dihapus tidak bisa dikembalikan.</p>
@@ -339,7 +339,7 @@ if (!function_exists('formatSisaWaktu')) {
 
                     {{-- [KOMENTAR INDO] Pesan "Tidak ditemukan" jika semua baris tersembunyi oleh search --}}
                     <div class="p-8 text-center" x-show="searchQuery.trim() !== '' && !adaHasil" style="display: none;">
-                        <span class="material-symbols-outlined text-3xl text-slate-300 block mb-2">search_off</span>
+                        <i class="bi bi-search text-3xl text-slate-300 block mb-2"></i>
                         <p class="text-xs text-slate-400 font-bold">Tidak ada pinjaman yang cocok dengan "<span x-text="searchQuery"></span>".</p>
                     </div>
                 </div>

@@ -23,7 +23,7 @@ Filter: Status + Search (nama nasabah, deskripsi, kode booking)
                     class="bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none w-64">
                 <button type="submit"
                     class="px-4 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition shadow-sm">
-                    <span class="material-symbols-outlined text-sm">search</span>
+                    <i class="bi bi-search text-sm"></i>
                 </button>
             </form>
         </header>
@@ -86,7 +86,7 @@ Filter: Status + Search (nama nasabah, deskripsi, kode booking)
                                     <td class="py-4 px-6">
                                         <div class="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 shadow-sm">
                                             <img src="{{ asset('storage/' . $barang->foto_barang_1) }}"
-                                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" loading="lazy" decoding="async">
                                         </div>
                                     </td>
                                     <td class="py-4 px-6">
@@ -120,7 +120,7 @@ Filter: Status + Search (nama nasabah, deskripsi, kode booking)
                                             <div class="relative">
                                                 <button @click="showDropdown = !showDropdown" @click.outside="showDropdown = false"
                                                     class="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors flex items-center justify-center">
-                                                    <span class="material-symbols-outlined text-lg">more_vert</span>
+                                                    <i class="bi bi-three-dots-vertical text-lg"></i>
                                                 </button>
 
                                                 <!-- Dropdown Menu -->
@@ -134,7 +134,7 @@ Filter: Status + Search (nama nasabah, deskripsi, kode booking)
                                                      class="absolute right-0 mt-2 w-36 bg-white rounded-xl shadow-lg border border-slate-100 z-40 overflow-hidden text-left">
                                                     <button @click="showDeleteModal = true; showDropdown = false"
                                                         class="w-full px-4 py-2.5 text-[11px] font-bold text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors text-left">
-                                                        <span class="material-symbols-outlined text-sm">delete</span>
+                                                        <i class="bi bi-trash3 text-sm"></i>
                                                         Hapus Data
                                                     </button>
                                                 </div>
@@ -166,7 +166,7 @@ Filter: Status + Search (nama nasabah, deskripsi, kode booking)
                                                  x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
                                                 
                                                 <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4 border border-red-100">
-                                                    <span class="material-symbols-outlined text-3xl">delete_forever</span>
+                                                    <i class="bi bi-trash3-fill text-3xl"></i>
                                                 </div>
                                                 <h3 class="text-base font-black text-slate-900 text-center mb-1.5">Hapus Data Gadai?</h3>
                                                 <p class="text-xs text-slate-500 text-center mb-6 leading-relaxed">Anda yakin ingin menghapus <strong>{{ $barang->deskripsi_barang }}</strong> milik <strong>{{ $barang->pemilik->nama_lengkap ?? 'Nasabah' }}</strong>? Data yang dihapus tidak bisa dikembalikan.</p>

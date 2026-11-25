@@ -24,7 +24,7 @@ Info Sistem dihapus sesuai permintaan.
         {{-- [KOMENTAR INDO] Notifikasi sukses setelah berhasil menyimpan --}}
         @if(session('success'))
             <div class="bg-emerald-50 border border-emerald-100 text-emerald-700 p-3.5 rounded-xl text-sm font-bold flex items-center gap-3 shadow-sm">
-                <span class="material-symbols-outlined text-base">check_circle</span>
+                <i class="bi bi-check-circle text-base"></i>
                 {{ session('success') }}
             </div>
         @endif
@@ -32,7 +32,7 @@ Info Sistem dihapus sesuai permintaan.
         {{-- [KOMENTAR INDO] Notifikasi error dari server (validasi backend) --}}
         @if($errors->any())
             <div class="bg-red-50 border border-red-100 text-red-600 p-3.5 rounded-xl text-sm font-bold flex items-center gap-3 shadow-sm">
-                <span class="material-symbols-outlined text-base">error</span>
+                <i class="bi bi-exclamation-circle text-base"></i>
                 {{ $errors->first() }}
             </div>
         @endif
@@ -74,7 +74,7 @@ Info Sistem dihapus sesuai permintaan.
                     {{-- ===================== SEKSI: DATA ADMIN ===================== --}}
                     <div>
                         <h3 class="text-xs font-black text-slate-900 mb-4 flex items-center gap-2 uppercase tracking-wider">
-                            <span class="material-symbols-outlined text-blue-600 text-sm">person</span>
+                            <i class="bi bi-person text-blue-600 text-sm"></i>
                             Data Admin
                         </h3>
 
@@ -134,7 +134,7 @@ Info Sistem dihapus sesuai permintaan.
                     {{-- ===================== SEKSI: GANTI PASSWORD ===================== --}}
                     <div class="border-t border-slate-100 pt-4">
                         <h3 class="text-xs font-black text-slate-900 mb-1 flex items-center gap-2 uppercase tracking-wider">
-                            <span class="material-symbols-outlined text-blue-600 text-sm">lock</span>
+                            <i class="bi bi-lock text-blue-600 text-sm"></i>
                             Ganti Password
                         </h3>
                         <p class="text-[10px] text-slate-400 font-medium mb-3">
@@ -174,10 +174,10 @@ Info Sistem dihapus sesuai permintaan.
                                     class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition focus:outline-none"
                                     :title="lihatPassword ? 'Sembunyikan password' : 'Tampilkan password'"
                                 >
-                                    <span
-                                        class="material-symbols-outlined text-[18px] block"
-                                        x-text="lihatPassword ? 'visibility_off' : 'visibility'"
-                                    ></span>
+                                    <i
+                                        class="bi text-[18px] block"
+                                        :class="lihatPassword ? 'bi-eye-slash' : 'bi-eye'"
+                                    ></i>
                                 </button>
                             </div>
 

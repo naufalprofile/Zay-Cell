@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pengguna;
+use App\Services\LayananWhatsApp;
+use App\Support\NomorWa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -10,13 +12,13 @@ use Illuminate\Support\Str;
 
 /**
  * AuthController
- * Mengelola fungsionalitas autentikasi premium, termasuk login, logout,
- * serta alur Forgot Password dan Reset Password.
+ * Mengelola seluruh alur autentikasi (login, daftar nasabah, logout,
+ * lupa password, dan reset password) secara clean dan reusable.
  */
 class AuthController extends Controller
 {
     /**
-     * Menampilkan halaman login premium.
+     * Menampilkan halaman login.
      */
     public function showLogin()
     {
@@ -24,46 +26,97 @@ class AuthController extends Controller
     }
 
     /**
-     * Memproses login pengguna.
+     * Memproses login pengguna (Admin & Nasabah).
      */
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'nama_lengkap' => 'required',
-            'password'     => 'required',
+            'nama_lengkap' => 'required|string',
+            'password'     => 'required|string',
         ], [
             'nama_lengkap.required' => 'Nama Lengkap wajib diisi.',
-            'password.required'     => 'Password (NIK) wajib diisi.',
+            'password.required'     => 'Password wajib diisi.',
         ]);
 
-        // 2. Proses Percobaan Login
-        if (Auth::attempt(['nama_lengkap' => $credentials['nama_lengkap'], 'password' => $credentials['password']])) {
-            // Jika berhasil, buat session baru (regenerate) agar aman dari session fixation
+        $namaLengkap = trim($credentials['nama_lengkap']);
+
+        if (Auth::attempt(['nama_lengkap' => $namaLengkap, 'password' => $credentials['password']])) {
             $request->session()->regenerate();
 
-            // [KOMENTAR INDO] Simpan plain password ke session untuk ditampilkan di halaman profil
+            // Simpan plain password ke session untuk sinkronisasi form profil
             $request->session()->put('user_plain_password', $credentials['password']);
-
-            // Hapus pesan sukses pengajuan gadai setelah login berhasil agar tidak muncul lagi di home page
             $request->session()->forget('gadai_sukses_info');
-            
-            // 3. LOGIC REDIRECT: Cek perannya dan lempar ke dashboard yang sesuai
-            if (auth()->user()->peran === 'admin') {
-                // Jika dia Admin, lempar ke Dashboard Admin
-                return redirect()->intended(route('admin.dashboard'));
-            }
-            
-            // Jika dia Nasabah, lempar ke Dashboard Nasabah
-            return redirect()->intended(route('user.dashboard'));
+
+            return redirect()->intended(
+                auth()->user()->peran === 'admin'
+                    ? route('admin.dashboard')
+                    : route('user.dashboard')
+            );
         }
 
-        // 4. Jika Gagal Login
-        // Kita gunakan pesan umum agar profesional bagi Admin maupun Nasabah
-        return back()->withErrors(['auth' => 'Username atau Password salah.'])->withInput();
+        return back()
+            ->withErrors(['auth' => 'Nama Lengkap atau Password salah.'])
+            ->withInput($request->only('nama_lengkap'));
     }
 
     /**
-     * Menampilkan halaman Lupa Password premium.
+     * Menampilkan halaman pendaftaran akun nasabah.
+     */
+    public function showRegister()
+    {
+        return view('auth.register');
+    }
+
+    /**
+     * Memproses pendaftaran akun nasabah baru.
+     * Password diambil langsung dari input pendaftaran nasabah (bukan dari NIK).
+     */
+    public function register(Request $request)
+    {
+        $request->merge([
+            'nama_lengkap' => trim((string) $request->input('nama_lengkap')),
+            'nomor_wa'     => NomorWa::normalisasi($request->input('nomor_wa')),
+        ]);
+
+        $validated = $request->validate([
+            'nama_lengkap' => [
+                'required',
+                'string',
+                'min:3',
+                'max:255',
+                'regex:/^[\pL\s.\'\-]+$/u',
+                'unique:pengguna,nama_lengkap',
+            ],
+            'nomor_wa' => NomorWa::rules(unique: true),
+            'password' => ['required', 'string', 'min:6', 'max:255', 'confirmed'],
+        ], [
+            'nama_lengkap.required' => 'Nama Lengkap wajib diisi.',
+            'nama_lengkap.min'      => 'Nama Lengkap minimal 3 karakter.',
+            'nama_lengkap.regex'    => 'Nama Lengkap hanya boleh berisi huruf, spasi, titik, petik, atau strip.',
+            'nama_lengkap.unique'   => 'Nama Lengkap sudah terdaftar. Silakan login atau gunakan nama lain.',
+            'nomor_wa.required'     => 'Nomor WhatsApp wajib diisi.',
+            'nomor_wa.regex'        => 'Nomor WhatsApp harus diawali +628 dan hanya berisi angka (contoh: +6281234567890).',
+            'nomor_wa.unique'       => 'Nomor WhatsApp sudah terdaftar. Silakan login.',
+            'password.required'     => 'Password wajib diisi.',
+            'password.min'          => 'Password minimal 6 karakter.',
+            'password.confirmed'    => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        Pengguna::create([
+            'nama_lengkap' => $validated['nama_lengkap'],
+            'nomor_wa'     => $validated['nomor_wa'],
+            'password'     => Hash::make($validated['password']),
+            'peran'        => 'nasabah',
+        ]);
+
+        return redirect()
+            ->route('admin.login')
+            ->with('success', 'Pendaftaran nasabah berhasil! Silakan masuk menggunakan Nama Lengkap dan Password yang Anda buat.')
+            ->withInput(['nama_lengkap' => $validated['nama_lengkap']]);
+    }
+
+    /**
+     * Menampilkan halaman Lupa Password.
      */
     public function showForgotPassword()
     {
@@ -71,111 +124,81 @@ class AuthController extends Controller
     }
 
     /**
-     * Memproses permintaan lupa password (Simulasi dan Integrasi WA).
-     * 
-     * [KOMENTAR INDO]
-     * Method ini memproses form lupa password.
-     * Pertama, nomor WhatsApp yang diinput dibersihkan dan disesuaikan formatnya menjadi +628...
-     * Kedua, sistem mencari pengguna dengan nomor tersebut di database.
-     * Ketiga, jika ditemukan, link reset dibuat dan dikirim via LayananWhatsApp langsung ke nomor nasabah.
+     * Memproses permintaan lupa password dan mengirim instruksi reset via WhatsApp.
      */
     public function sendResetLink(Request $request)
     {
         $request->validate(['nomor_wa' => 'required']);
-        
-        // Bersihkan dan standarkan format nomor WhatsApp (sama seperti pendaftaran)
-        $nomor_wa = $request->input('nomor_wa');
-        $nomor_wa = preg_replace('/[^0-9+]/', '', (string) $nomor_wa);
 
-        if (str_starts_with($nomor_wa, '0')) {
-            $nomor_wa = '+62' . substr($nomor_wa, 1);
-        } elseif (str_starts_with($nomor_wa, '62')) {
-            $nomor_wa = '+' . $nomor_wa;
-        } elseif (!str_starts_with($nomor_wa, '+62')) {
-            $nomor_wa = '+62' . $nomor_wa;
-        }
+        $nomorWa = NomorWa::normalisasi($request->input('nomor_wa'));
+        $user = Pengguna::where(['nomor_wa' => $nomorWa])->first();
 
-        // Cari pengguna berdasarkan nomor WA hasil normalisasi (menggunakan array untuk menghindari error PHP0417 parser IDE)
-        $user = Pengguna::where(['nomor_wa' => $nomor_wa])->first();
-        
         if (!$user) {
-            return back()->withErrors(['nomor_wa' => 'Nomor WhatsApp tidak terdaftar.']);
+            return back()
+                ->withErrors(['nomor_wa' => 'Nomor WhatsApp tidak terdaftar.'])
+                ->withInput();
         }
 
-        // Generate token dummy untuk keperluan reset password
         $token = Str::random(60);
-        $resetLink = route('auth.reset', ['token' => $token, 'wa' => $nomor_wa]);
+        $resetLink = route('auth.reset', ['token' => $token, 'wa' => $nomorWa]);
 
-        // Kirim link reset secara resmi ke nomor WhatsApp nasabah
-        $layananWa = new \App\Services\LayananWhatsApp();
-        $layananWa->kirimPesanReset($nomor_wa, $user->nama_lengkap, $resetLink);
-        
-        return redirect()->route('auth.reset', ['token' => $token, 'wa' => $nomor_wa])
+        (new LayananWhatsApp())->kirimPesanReset($nomorWa, $user->nama_lengkap, $resetLink);
+
+        return redirect()
+            ->route('auth.reset', ['token' => $token, 'wa' => $nomorWa])
             ->with('status', 'Link reset password telah dikirim ke WhatsApp Anda.');
     }
 
     /**
-     * Menampilkan halaman Reset Password premium.
+     * Menampilkan halaman Reset Password.
      */
     public function showResetPassword(Request $request)
     {
         return view('auth.reset-password', [
-            'token' => $request->token,
-            'nomor_wa' => $request->wa
+            'token'    => $request->token,
+            'nomor_wa' => $request->wa,
         ]);
     }
 
     /**
-     * Memproses reset password baru.
-     * 
-     * [KOMENTAR INDO]
-     * Method ini memproses update PIN/Password baru.
-     * Nomor WA dinormalisasi kembali agar pembaruan data pengguna di database tidak salah sasaran.
+     * Memproses penyimpanan password baru dari halaman Reset Password.
      */
     public function resetPassword(Request $request)
     {
         $request->validate([
             'nomor_wa' => 'required',
-            'password' => 'required|numeric|digits:6|confirmed',
+            'password' => ['required', 'string', 'min:6', 'max:255', 'confirmed'],
         ], [
-            'password.digits' => 'PIN baru harus 6 digit.',
-            'password.confirmed' => 'Konfirmasi PIN tidak cocok.',
+            'password.required'  => 'Password baru wajib diisi.',
+            'password.min'       => 'Password baru minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
-        // Bersihkan dan standarkan format nomor WhatsApp sebelum memproses
-        $nomor_wa = $request->input('nomor_wa');
-        $nomor_wa = preg_replace('/[^0-9+]/', '', (string) $nomor_wa);
+        $nomorWa = NomorWa::normalisasi($request->input('nomor_wa'));
+        $user = Pengguna::where(['nomor_wa' => $nomorWa])->first();
 
-        if (str_starts_with($nomor_wa, '0')) {
-            $nomor_wa = '+62' . substr($nomor_wa, 1);
-        } elseif (str_starts_with($nomor_wa, '62')) {
-            $nomor_wa = '+' . $nomor_wa;
-        } elseif (!str_starts_with($nomor_wa, '+62')) {
-            $nomor_wa = '+62' . $nomor_wa;
-        }
-
-        // Menggunakan array untuk menghindari error PHP0417 parser IDE
-        $user = Pengguna::where(['nomor_wa' => $nomor_wa])->first();
-        
         if ($user) {
             $user->update([
-                'password' => Hash::make($request->password)
+                'password' => Hash::make($request->password),
             ]);
-            return redirect()->route('admin.login')->with('success', 'PIN berhasil diperbarui. Silakan login.');
+
+            return redirect()
+                ->route('admin.login')
+                ->with('success', 'Password berhasil diperbarui. Silakan login dengan password baru Anda.');
         }
 
-        return back()->withErrors(['error' => 'Gagal memperbarui PIN.']);
+        return back()->withErrors(['error' => 'Gagal memperbarui password.']);
     }
 
     /**
      * Proses Logout (Admin & Nasabah).
-     * Menggunakan guard('web') agar session benar-benar terhapus.
      */
     public function logout(Request $request)
     {
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('admin.login');
     }
 }

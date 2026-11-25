@@ -11,14 +11,7 @@
         Ini menggantikan script CDN lama agar performa web lebih cepat, hemat bandwidth, 
         serta mendukung Purge CSS saat production untuk membuang class CSS yang tidak digunakan.
     -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    
-
-    
-
+    <x-vite-assets />
 
     <style>
         body {
@@ -66,6 +59,7 @@
     </style>
 </head>
 <body>
+    <x-page-loader />
     <div class="blob top-[-150px] left-[-150px]"></div>
     <div class="blob bottom-[-150px] right-[-150px]" style="animation-delay: -10s; background: rgba(33, 112, 228, 0.07);"></div>
 
@@ -74,7 +68,7 @@
         <!-- Area Logo: Ukuran cerdas menyesuaikan device -->
         <div class="text-center mb-6 sm:mb-8">
             <a href="/" class="inline-block">
-                <img src="{{ asset('Icons.webp') }}" class="w-20 sm:w-28 h-auto drop-shadow-xl" alt="Logo">
+                <img src="{{ asset('Icons.webp') }}" class="w-20 sm:w-28 h-auto drop-shadow-xl" alt="Logo" loading="lazy" decoding="async">
             </a>
         </div>
 
@@ -89,22 +83,6 @@
         </p>
     </div>
 
-    <!-- Script Global untuk Toggle Visibility PIN (Eye Icon) -->
-    <script>
-        function togglePin(inputId, iconId) {
-            const input = document.getElementById(inputId);
-            const icon = document.getElementById(iconId);
-            
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.textContent = 'visibility';
-                icon.classList.add('text-secondary');
-            } else {
-                input.type = 'password';
-                icon.textContent = 'visibility_off';
-                icon.classList.remove('text-secondary');
-            }
-        }
-    </script>
+    <!-- Script togglePin kini dimuat secara global melalui Vite (resources/js/app.js) -->
 </body>
 </html>

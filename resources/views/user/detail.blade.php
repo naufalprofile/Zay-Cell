@@ -15,26 +15,26 @@
             {{-- 1. GALERI FOTO BARANG (3 Foto) --}}
             <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
                 <div class="p-6 border-b border-slate-50 flex items-center gap-3">
-                    <span class="material-symbols-outlined text-blue-600">inventory_2</span>
+                    <i class="bi bi-box-seam text-blue-600"></i>
                     <h3 class="font-black text-slate-900 text-sm uppercase tracking-widest">Foto Barang Agunan</h3>
                 </div>
                 
                 {{-- Foto Utama --}}
                 <div class="aspect-video w-full bg-slate-100 overflow-hidden group">
                     <img src="{{ asset('storage/' . $gadai->foto_barang_1) }}" id="mainImage" 
-                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" decoding="async">
                 </div>
 
                 {{-- Thumbnail untuk 3 Foto Barang --}}
                 <div class="p-4 grid grid-cols-3 gap-3">
                     <div class="aspect-square rounded-2xl overflow-hidden cursor-pointer border-2 border-blue-600" onclick="changeImage('{{ asset('storage/' . $gadai->foto_barang_1) }}', this)">
-                        <img src="{{ asset('storage/' . $gadai->foto_barang_1) }}" class="w-full h-full object-cover">
+                        <img src="{{ asset('storage/' . $gadai->foto_barang_1) }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
                     </div>
                     <div class="aspect-square rounded-2xl overflow-hidden cursor-pointer border-2 border-transparent hover:border-blue-200 transition" onclick="changeImage('{{ asset('storage/' . $gadai->foto_barang_2) }}', this)">
-                        <img src="{{ asset('storage/' . $gadai->foto_barang_2) }}" class="w-full h-full object-cover">
+                        <img src="{{ asset('storage/' . $gadai->foto_barang_2) }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
                     </div>
                     <div class="aspect-square rounded-2xl overflow-hidden cursor-pointer border-2 border-transparent hover:border-blue-200 transition" onclick="changeImage('{{ asset('storage/' . $gadai->foto_barang_3) }}', this)">
-                        <img src="{{ asset('storage/' . $gadai->foto_barang_3) }}" class="w-full h-full object-cover">
+                        <img src="{{ asset('storage/' . $gadai->foto_barang_3) }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
                     </div>
                 </div>
 
@@ -60,12 +60,12 @@
             {{-- 2. FOTO KTP (Identitas) --}}
             <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
                 <div class="p-6 border-b border-slate-50 flex items-center gap-3">
-                    <span class="material-symbols-outlined text-blue-600">badge</span>
+                    <i class="bi bi-person-vcard text-blue-600"></i>
                     <h3 class="font-black text-slate-900 text-sm uppercase tracking-widest">Identitas Nasabah (KTP)</h3>
                 </div>
                 <div class="p-4">
                     <div class="aspect-video rounded-3xl overflow-hidden bg-slate-100 border border-slate-50">
-                        <img src="{{ asset('storage/' . $gadai->foto_ktp) }}" class="w-full h-full object-cover">
+                        <img src="{{ asset('storage/' . $gadai->foto_ktp) }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
                     </div>
                 </div>
             </div>
@@ -119,7 +119,7 @@
                             <span class="text-[9px] font-bold text-slate-400 mb-1 mr-1 uppercase">{{ Auth::user()->nama_lengkap }} (Saya)</span>
                             <div class="max-w-[80%] bg-blue-600 text-white p-4 rounded-2xl rounded-tr-none shadow-md">
                                 @if($pesan->file_gambar)
-                                    <img src="{{ asset('storage/' . $pesan->file_gambar) }}" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">
+                                    <img src="{{ asset('storage/' . $pesan->file_gambar) }}" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)" loading="lazy" decoding="async">
                                 @endif
                                 @if($pesan->isi_pesan)
                                     <p class="text-sm leading-relaxed">{{ $pesan->isi_pesan }}</p>
@@ -133,7 +133,7 @@
                             <span class="text-[9px] font-bold text-blue-600 mb-1 ml-1 uppercase">Admin Zay Cell</span>
                             <div class="max-w-[80%] bg-slate-100 text-slate-800 p-4 rounded-2xl rounded-tl-none border border-slate-200">
                                 @if($pesan->file_gambar)
-                                    <img src="{{ asset('storage/' . $pesan->file_gambar) }}" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)">
+                                    <img src="{{ asset('storage/' . $pesan->file_gambar) }}" class="rounded-xl mb-2 max-w-[200px] h-auto cursor-zoom-in shadow-sm hover:opacity-90 transition" onclick="window.open(this.src)" loading="lazy" decoding="async">
                                 @endif
                                 @if($pesan->isi_pesan)
                                     <p class="text-sm leading-relaxed font-medium">{{ $pesan->isi_pesan }}</p>
