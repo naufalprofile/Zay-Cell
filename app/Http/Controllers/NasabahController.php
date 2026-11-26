@@ -121,13 +121,21 @@ class NasabahController extends Controller
     {
         $id_pengguna = Auth::id();
 
-        // Ambil semua pengajuan gadai beserta jumlah pesan belum dibaca
+        // Ambil pengajuan gadai yang memiliki riwayat chat beserta status baca pesan
         $daftarGadai = PengajuanGadai::where('id_pengguna', $id_pengguna)
-            ->withCount(['pesanGadai as pesan_belum_dibaca' => function ($query) {
-                // Hitung pesan yang BUKAN dari nasabah ini DAN belum dibaca
-                $query->where('id_pengirim', '!=', Auth::id())
-                      ->where('is_baca', false);
-            }])
+            ->whereHas('pesanGadai')
+            ->withCount([
+                'pesanGadai as pesan_belum_dibaca' => function ($query) use ($id_pengguna) {
+                    // Pesan dari admin yang belum dibaca nasabah (untuk badge merah)
+                    $query->where('id_pengirim', '!=', $id_pengguna)
+                          ->where('is_baca', false);
+                },
+                'pesanGadai as pesan_nasabah_belum_dibaca_admin' => function ($query) use ($id_pengguna) {
+                    // Pesan dari nasabah yang belum dilihat/dibaca oleh admin (untuk filter Sudah/Belum Dibaca)
+                    $query->where('id_pengirim', $id_pengguna)
+                          ->where('is_baca', false);
+                },
+            ])
             ->latest()
             ->get();
 

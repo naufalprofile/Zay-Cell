@@ -1,9 +1,10 @@
 <!-- TopNavBar -->
 <nav
-    class="fixed top-0 w-full z-50 bg-slate-50/70 backdrop-blur-xl flex justify-between items-center px-8 h-20 max-w-full shadow-[0_20px_40px_rgba(9,20,38,0.05)]">
+    class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/70 px-4 sm:px-6 h-16">
+    <div class="max-w-4xl mx-auto h-full flex justify-between items-center">
     <!-- Logo: menggunakan gambar dari public/Icons.webp -->
     <a href="/" class="shrink-0">
-        <img src="/Icons.webp" alt="Zay Cell" class="h-16 w-auto object-contain" loading="lazy" decoding="async">
+        <img src="/Icons.webp" alt="Zay Cell" class="h-12 w-auto object-contain" loading="lazy" decoding="async">
     </a>
 
     <!-- Menu Lingt (Desktop) -->
@@ -14,8 +15,6 @@
             href="#about">Tentang</a>
         <a class="nav-link text-slate-600 hover:text-slate-900 transition-colors font-medium relative py-1"
             href="#categories">Kategori</a>
-        <a class="nav-link text-slate-600 hover:text-slate-900 transition-colors font-medium relative py-1"
-            href="{{ route('user.gadai.buat') }}">Ajukan Gadai</a>
 
         @auth
             <!-- Dashboard Link (Login State) -->
@@ -59,5 +58,6 @@
                 </a>
             </div>
         @endauth
+    </div>
     </div>
 </nav>
