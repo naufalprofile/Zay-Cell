@@ -28,6 +28,20 @@ Route::middleware(['sudah.login'])->group(function () {
     Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('auth.forgot.post');
     Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('auth.reset');
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('auth.reset.post');
+
+    // Autentikasi Khusus Admin (Daftar, Login, Lupa Password)
+    Route::prefix('admin')->group(function () {
+        Route::get('/login', [AuthController::class, 'showLogin'])->name('admin.auth.login');
+        Route::post('/login', [AuthController::class, 'login'])->name('admin.auth.login.post');
+
+        Route::get('/register', [AuthController::class, 'showRegister'])->name('admin.auth.register');
+        Route::post('/register', [AuthController::class, 'register'])->name('admin.auth.register.post');
+
+        Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('admin.auth.forgot');
+        Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('admin.auth.forgot.post');
+        Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('admin.auth.reset');
+        Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('admin.auth.reset.post');
+    });
 });
 
 // ============================================================

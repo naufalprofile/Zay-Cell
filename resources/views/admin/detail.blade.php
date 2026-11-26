@@ -199,10 +199,13 @@
                                 <div class="relative">
                                     <span
                                         class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-black text-sm">Rp</span>
-                                    <input type="number" name="nominal_pinjaman" id="nominal_pinjaman"
-                                        value="{{ round($gadai->nominal_pinjaman) }}" required
+                                    <input type="text" inputmode="numeric" id="nominal_pinjaman_display"
+                                        value="{{ $gadai->nominal_pinjaman ? number_format((int) round($gadai->nominal_pinjaman), 0, ',', '.') : '' }}" required
+                                        oninput="formatNominalInput(this, 'nominal_pinjaman'); kalkulasi();"
                                         class="w-full bg-slate-50 border-2 border-slate-50 focus:border-secondary focus:bg-white rounded-2xl pl-12 pr-4 py-3 text-base font-black text-primary transition-all outline-none"
-                                        placeholder="2.500.000">
+                                        placeholder="2.200.000">
+                                    <input type="hidden" name="nominal_pinjaman" id="nominal_pinjaman"
+                                        value="{{ (int) round($gadai->nominal_pinjaman ?? 0) }}">
                                 </div>
                             </div>
 
@@ -304,45 +307,6 @@
             {{-- KOLOM KANAN: MONITORING & LIVE CHAT (1 kolom) --}}
             {{-- ================================================================ --}}
             <div class="space-y-4">
-
-                {{-- Kartu Monitoring & Kirim Pengingat WA --}}
-                <section class="bg-slate-900 rounded-2xl p-4 text-white relative overflow-hidden">
-                    {{-- Ikon dekoratif latar --}}
-                    <div class="absolute top-0 right-0 p-6 opacity-10">
-                        <i class="bi bi-megaphone text-5xl"></i>
-                    </div>
-
-                    {{-- Judul monitoring (teks dibesarkan sedikit) --}}
-                    <h4 class="text-base font-bold mb-1">Fase Monitoring</h4>
-                    <p class="text-[11px] text-white/50 font-medium uppercase tracking-widest mb-4">Security & Audit Control
-                    </p>
-
-                    <div class="space-y-3">
-                        {{-- Kartu Kesehatan Kredit (TANPA buletan putih & TANPA bar biru) --}}
-                        <div class="bg-white/5 rounded-xl p-4 border border-white/10">
-                            <div class="mb-2">
-                                <span class="text-[11px] font-bold text-white/40 uppercase">Kesehatan Kredit</span>
-                            </div>
-                            <p class="text-base font-black tracking-tight">
-                                @if($remainingDays < 0)
-                                    Wanprestasi ({{ abs($remainingDays) }} hari)
-                                @elseif($remainingDays <= 2)
-                                    Segera Jatuh Tempo
-                                @else
-                                    Kredit Sehat
-                                @endif
-                            </p>
-                        </div>
-
-                        {{-- Tombol Kirim Pengingat via WhatsApp (format nomor sudah diperbaiki) --}}
-                        <a href="https://api.whatsapp.com/send?phone={{ $nomorWaInternasional }}&text={{ urlencode('Halo ' . ($gadai->pemilik->nama_lengkap ?? 'Nasabah') . ', barang ' . $gadai->deskripsi_barang . ' Anda akan jatuh tempo pada ' . ($gadai->tanggal_jatuh_tempo ? $gadai->tanggal_jatuh_tempo->format('d/m/Y') : '-') . '. Silakan lakukan penebusan.') }}"
-                            target="_blank"
-                            class="w-full flex items-center justify-center gap-2 py-3 bg-emerald-500 text-white rounded-xl font-black text-[9px] uppercase tracking-widest hover:bg-emerald-600 transition-all shadow-xl shadow-emerald-900/20">
-                            <i class="bi bi-chat-text text-sm"></i>
-                            Kirim Pengingat WA
-                        </a>
-                    </div>
-                </section>
 
                 {{-- Live Chat: Log Negosiasi / Arsip Chat (teks dibesarkan sedikit) --}}
                 <section
@@ -553,11 +517,12 @@
             }
         }
 
-        // Hitung ulang saat user mengetik nominal
-        document.getElementById('nominal_pinjaman').addEventListener('input', kalkulasi);
-
         // Jalankan kalkulasi & update tombol saat halaman pertama kali dimuat
         document.addEventListener('DOMContentLoaded', () => {
+            const displayInput = document.getElementById('nominal_pinjaman_display');
+            if (displayInput && displayInput.value) {
+                formatNominalInput(displayInput, 'nominal_pinjaman');
+            }
             kalkulasi();
             updateAction();
         });

@@ -3,13 +3,13 @@
 @section('content')
     <div class="space-y-6">
         <x-auth.header
-            title="Daftar Akun Nasabah"
-            subtitle="Buat akun nasabah Zay Cell untuk mengajukan dan memantau gadai."
+            :title="$portal['registerTitle'] ?? 'Daftar Akun Nasabah'"
+            :subtitle="$portal['registerSubtitle'] ?? 'Buat akun nasabah Zay Cell untuk mengajukan dan memantau gadai.'"
         />
 
         <x-auth.alert />
 
-        <form action="{{ route('auth.register.post') }}" method="POST" class="space-y-4">
+        <form action="{{ route($portal['registerPostRoute'] ?? 'auth.register.post') }}" method="POST" class="space-y-4">
             @csrf
 
             <x-auth.input
@@ -17,7 +17,7 @@
                 label="Nama Lengkap"
                 icon="bi-person"
                 input-id="registerNama"
-                placeholder="Masukkan Nama Lengkap Sesuai KTP"
+                placeholder="Masukkan Nama Lengkap Anda"
                 :value="old('nama_lengkap')"
                 autocomplete="name"
                 required
@@ -69,7 +69,7 @@
         <x-auth.footer-link
             text="Sudah punya akun?"
             link-text="Masuk Sekarang"
-            :href="route('admin.login')"
+            :href="route($portal['loginRoute'] ?? 'admin.login')"
         />
     </div>
 @endsection

@@ -36,3 +36,21 @@ window.normalisasiNomorWaInput = function (input) {
     }
     input.value = val;
 };
+
+/**
+ * Memformat input nominal rupiah secara otomatis dengan pemisah titik ribuan (contoh: 2.200.000)
+ * sambil menjaga nilai angka murni di input hidden terkait.
+ */
+window.formatNominalInput = function (displayInput, hiddenInputId) {
+    const rawDigits = displayInput.value.replace(/[^0-9]/g, '');
+    const numericVal = rawDigits === '' ? '' : String(parseInt(rawDigits, 10));
+
+    const hiddenInput = document.getElementById(hiddenInputId);
+    if (hiddenInput) {
+        hiddenInput.value = numericVal === '' ? '0' : numericVal;
+    }
+
+    displayInput.value = numericVal === ''
+        ? ''
+        : parseInt(numericVal, 10).toLocaleString('id-ID');
+};

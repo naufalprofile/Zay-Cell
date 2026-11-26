@@ -11,25 +11,70 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * AuthController
- * Mengelola seluruh alur autentikasi (login, daftar nasabah, logout,
- * lupa password, dan reset password) secara clean dan reusable.
+ * Controller Autentikasi Reusable (Portal Nasabah & Portal Admin).
+ * Menangani Login, Daftar Akun, Lupa Password, Reset Password, dan Logout.
  */
 class AuthController extends Controller
 {
     /**
-     * Menampilkan halaman login.
+     * Mengembalikan konfigurasi rute & tampilan berdasarkan portal ('admin' atau 'nasabah').
      */
-    public function showLogin()
+    private function portalConfig(Request $request): array
     {
-        return view('auth.login');
+        $isAdmin = $request->is('admin/*');
+
+        if ($isAdmin) {
+            return [
+                'isAdmin'          => true,
+                'role'             => 'admin',
+                'loginRoute'       => 'admin.auth.login',
+                'loginPostRoute'   => 'admin.auth.login.post',
+                'registerRoute'    => 'admin.auth.register',
+                'registerPostRoute'=> 'admin.auth.register.post',
+                'forgotRoute'      => 'admin.auth.forgot',
+                'forgotPostRoute'  => 'admin.auth.forgot.post',
+                'resetRoute'       => 'admin.auth.reset',
+                'resetPostRoute'   => 'admin.auth.reset.post',
+                'loginTitle'       => 'Portal Admin',
+                'loginSubtitle'    => 'Silakan masuk dengan akun Admin untuk mengelola sistem Zay Cell.',
+                'registerTitle'    => 'Daftar Akun Admin',
+                'registerSubtitle' => 'Buat akun admin baru untuk mengelola operasional Zay Cell.',
+            ];
+        }
+
+        return [
+            'isAdmin'          => false,
+            'role'             => 'nasabah',
+            'loginRoute'       => 'admin.login',
+            'loginPostRoute'   => 'admin.login.post',
+            'registerRoute'    => 'auth.register',
+            'registerPostRoute'=> 'auth.register.post',
+            'forgotRoute'      => 'auth.forgot',
+            'forgotPostRoute'  => 'auth.forgot.post',
+            'resetRoute'       => 'auth.reset',
+            'resetPostRoute'   => 'auth.reset.post',
+            'loginTitle'       => 'Selamat Datang',
+            'loginSubtitle'    => 'Silakan masuk untuk melanjutkan akses ke sistem Zay Cell.',
+            'registerTitle'    => 'Daftar Akun Nasabah',
+            'registerSubtitle' => 'Buat akun nasabah Zay Cell untuk mengajukan dan memantau gadai.',
+        ];
     }
 
     /**
-     * Memproses login pengguna (Admin & Nasabah).
+     * Menampilkan halaman login (Nasabah / Admin).
+     */
+    public function showLogin(Request $request)
+    {
+        return view('auth.login', ['portal' => $this->portalConfig($request)]);
+    }
+
+    /**
+     * Memproses login pengguna (Nasabah / Admin).
      */
     public function login(Request $request)
     {
+        $portal = $this->portalConfig($request);
+
         $credentials = $request->validate([
             'nama_lengkap' => 'required|string',
             'password'     => 'required|string',
@@ -41,6 +86,16 @@ class AuthController extends Controller
         $namaLengkap = trim($credentials['nama_lengkap']);
 
         if (Auth::attempt(['nama_lengkap' => $namaLengkap, 'password' => $credentials['password']])) {
+            if ($portal['isAdmin'] && auth()->user()->peran !== 'admin') {
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()
+                    ->withErrors(['auth' => 'Akun ini bukan akun Admin. Silakan login melalui portal nasabah.'])
+                    ->withInput($request->only('nama_lengkap'));
+            }
+
             $request->session()->regenerate();
 
             // Simpan plain password ke session untuk sinkronisasi form profil
@@ -60,19 +115,20 @@ class AuthController extends Controller
     }
 
     /**
-     * Menampilkan halaman pendaftaran akun nasabah.
+     * Menampilkan halaman pendaftaran akun (Nasabah / Admin).
      */
-    public function showRegister()
+    public function showRegister(Request $request)
     {
-        return view('auth.register');
+        return view('auth.register', ['portal' => $this->portalConfig($request)]);
     }
 
     /**
-     * Memproses pendaftaran akun nasabah baru.
-     * Password diambil langsung dari input pendaftaran nasabah (bukan dari NIK).
+     * Memproses pendaftaran akun baru (Nasabah / Admin sesuai portal).
      */
     public function register(Request $request)
     {
+        $portal = $this->portalConfig($request);
+
         $request->merge([
             'nama_lengkap' => trim((string) $request->input('nama_lengkap')),
             'nomor_wa'     => NomorWa::normalisasi($request->input('nomor_wa')),
@@ -106,21 +162,23 @@ class AuthController extends Controller
             'nama_lengkap' => $validated['nama_lengkap'],
             'nomor_wa'     => $validated['nomor_wa'],
             'password'     => Hash::make($validated['password']),
-            'peran'        => 'nasabah',
+            'peran'        => $portal['role'],
         ]);
 
+        $labelPeran = $portal['isAdmin'] ? 'admin' : 'nasabah';
+
         return redirect()
-            ->route('admin.login')
-            ->with('success', 'Pendaftaran nasabah berhasil! Silakan masuk menggunakan Nama Lengkap dan Password yang Anda buat.')
+            ->route($portal['loginRoute'])
+            ->with('success', "Pendaftaran {$labelPeran} berhasil! Silakan masuk menggunakan Nama Lengkap dan Password yang Anda buat.")
             ->withInput(['nama_lengkap' => $validated['nama_lengkap']]);
     }
 
     /**
-     * Menampilkan halaman Lupa Password.
+     * Menampilkan halaman Lupa Password (Nasabah / Admin).
      */
-    public function showForgotPassword()
+    public function showForgotPassword(Request $request)
     {
-        return view('auth.forgot-password');
+        return view('auth.forgot-password', ['portal' => $this->portalConfig($request)]);
     }
 
     /**
@@ -128,33 +186,41 @@ class AuthController extends Controller
      */
     public function sendResetLink(Request $request)
     {
+        $portal = $this->portalConfig($request);
         $request->validate(['nomor_wa' => 'required']);
 
         $nomorWa = NomorWa::normalisasi($request->input('nomor_wa'));
-        $user = Pengguna::where(['nomor_wa' => $nomorWa])->first();
+        $query = Pengguna::where('nomor_wa', $nomorWa);
+
+        if ($portal['isAdmin']) {
+            $query->where('peran', 'admin');
+        }
+
+        $user = $query->first();
 
         if (!$user) {
             return back()
-                ->withErrors(['nomor_wa' => 'Nomor WhatsApp tidak terdaftar.'])
+                ->withErrors(['nomor_wa' => $portal['isAdmin'] ? 'Nomor WhatsApp Admin tidak terdaftar.' : 'Nomor WhatsApp tidak terdaftar.'])
                 ->withInput();
         }
 
         $token = Str::random(60);
-        $resetLink = route('auth.reset', ['token' => $token, 'wa' => $nomorWa]);
+        $resetLink = route($portal['resetRoute'], ['token' => $token, 'wa' => $nomorWa]);
 
         (new LayananWhatsApp())->kirimPesanReset($nomorWa, $user->nama_lengkap, $resetLink);
 
         return redirect()
-            ->route('auth.reset', ['token' => $token, 'wa' => $nomorWa])
+            ->route($portal['resetRoute'], ['token' => $token, 'wa' => $nomorWa])
             ->with('status', 'Link reset password telah dikirim ke WhatsApp Anda.');
     }
 
     /**
-     * Menampilkan halaman Reset Password.
+     * Menampilkan halaman Reset Password (Nasabah / Admin).
      */
     public function showResetPassword(Request $request)
     {
         return view('auth.reset-password', [
+            'portal'   => $this->portalConfig($request),
             'token'    => $request->token,
             'nomor_wa' => $request->wa,
         ]);
@@ -165,6 +231,8 @@ class AuthController extends Controller
      */
     public function resetPassword(Request $request)
     {
+        $portal = $this->portalConfig($request);
+
         $request->validate([
             'nomor_wa' => 'required',
             'password' => ['required', 'string', 'min:6', 'max:255', 'confirmed'],
@@ -175,7 +243,13 @@ class AuthController extends Controller
         ]);
 
         $nomorWa = NomorWa::normalisasi($request->input('nomor_wa'));
-        $user = Pengguna::where(['nomor_wa' => $nomorWa])->first();
+        $query = Pengguna::where('nomor_wa', $nomorWa);
+
+        if ($portal['isAdmin']) {
+            $query->where('peran', 'admin');
+        }
+
+        $user = $query->first();
 
         if ($user) {
             $user->update([
@@ -183,7 +257,7 @@ class AuthController extends Controller
             ]);
 
             return redirect()
-                ->route('admin.login')
+                ->route($portal['loginRoute'])
                 ->with('success', 'Password berhasil diperbarui. Silakan login dengan password baru Anda.');
         }
 
@@ -195,10 +269,12 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
+        $wasAdmin = auth()->user()?->peran === 'admin';
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login');
+        return redirect()->route($wasAdmin ? 'admin.auth.login' : 'admin.login');
     }
 }

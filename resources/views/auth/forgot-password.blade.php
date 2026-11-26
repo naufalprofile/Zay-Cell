@@ -3,13 +3,13 @@
 @section('content')
     <div class="space-y-6">
         <x-auth.header
-            title="Lupa Password?"
+            :title="($portal['isAdmin'] ?? false) ? 'Lupa Password Admin?' : 'Lupa Password?'"
             subtitle="Masukkan nomor WhatsApp Anda untuk menerima instruksi reset."
         />
 
         <x-auth.alert />
 
-        <form action="{{ route('auth.forgot.post') }}" method="POST" class="space-y-5">
+        <form action="{{ route($portal['forgotPostRoute'] ?? 'auth.forgot.post') }}" method="POST" class="space-y-5">
             @csrf
 
             <x-auth.input
@@ -30,7 +30,7 @@
 
         <x-auth.footer-link
             link-text="Kembali ke Login"
-            :href="route('admin.login')"
+            :href="route($portal['loginRoute'] ?? 'admin.login')"
             icon="bi-arrow-left"
         />
     </div>

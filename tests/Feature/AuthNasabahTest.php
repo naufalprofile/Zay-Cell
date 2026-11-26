@@ -106,4 +106,61 @@ class AuthNasabahTest extends TestCase
         $this->assertFalse(Hash::check('999999', $nasabah->password));
         $this->assertEquals(1, PengajuanGadai::where('id_pengguna', $nasabah->id)->count());
     }
+
+    public function test_admin_dapat_daftar_login_dan_lupa_password_di_portal_khusus_admin(): void
+    {
+        $this->get('/admin/login')->assertStatus(200)->assertSee('Portal Admin');
+        $this->get('/admin/register')->assertStatus(200)->assertSee('Daftar Akun Admin');
+        $this->get('/admin/forgot-password')->assertStatus(200)->assertSee('Lupa Password Admin?');
+
+        $registerRes = $this->post('/admin/register', [
+            'nama_lengkap'          => 'Admin Baru Zay',
+            'nomor_wa'              => '081200001111',
+            'password'              => 'AdminKuat99',
+            'password_confirmation' => 'AdminKuat99',
+        ]);
+        $registerRes->assertRedirect(route('admin.auth.login'));
+
+        $admin = Pengguna::where('nomor_wa', '+6281200001111')->first();
+        $this->assertNotNull($admin);
+        $this->assertSame('admin', $admin->peran);
+
+        $loginRes = $this->post('/admin/login', [
+            'nama_lengkap' => 'Admin Baru Zay',
+            'password'     => 'AdminKuat99',
+        ]);
+        $loginRes->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticatedAs($admin);
+
+        // Logout mengarahkan admin kembali ke /admin/login
+        $this->post(route('admin.logout'))->assertRedirect(route('admin.auth.login'));
+        $this->assertGuest();
+
+        // Nasabah ditolak saat login melalui /admin/login
+        Pengguna::create([
+            'nama_lengkap' => 'Nasabah Biasa',
+            'nomor_wa'     => '+6281200002222',
+            'password'     => Hash::make('Nasabah99'),
+            'peran'        => 'nasabah',
+        ]);
+        $this->post('/admin/login', [
+            'nama_lengkap' => 'Nasabah Biasa',
+            'password'     => 'Nasabah99',
+        ])->assertSessionHasErrors('auth');
+        $this->assertGuest();
+
+        // Reset password admin via /admin/forgot-password & /admin/reset-password
+        $this->post('/admin/forgot-password', ['nomor_wa' => '081200001111'])
+            ->assertRedirect();
+
+        $this->post('/admin/reset-password', [
+            'token'                 => 'dummy-token',
+            'nomor_wa'              => '+6281200001111',
+            'password'              => 'AdminBaru123',
+            'password_confirmation' => 'AdminBaru123',
+        ])->assertRedirect(route('admin.auth.login'));
+
+        $admin->refresh();
+        $this->assertTrue(Hash::check('AdminBaru123', $admin->password));
+    }
 }

@@ -3,13 +3,13 @@
 @section('content')
     <div class="space-y-6">
         <x-auth.header
-            title="Selamat Datang"
-            subtitle="Silakan masuk untuk melanjutkan akses ke sistem Zay Cell."
+            :title="$portal['loginTitle'] ?? 'Selamat Datang'"
+            :subtitle="$portal['loginSubtitle'] ?? 'Silakan masuk untuk melanjutkan akses ke sistem Zay Cell.'"
         />
 
         <x-auth.alert />
 
-        <form action="{{ route('admin.login.post') }}" method="POST" class="space-y-5">
+        <form action="{{ route($portal['loginPostRoute'] ?? 'admin.login.post') }}" method="POST" class="space-y-5">
             @csrf
 
             <x-auth.input
@@ -36,7 +36,7 @@
                 required
             >
                 <x-slot:labelRight>
-                    <a href="{{ route('auth.forgot') }}"
+                    <a href="{{ route($portal['forgotRoute'] ?? 'auth.forgot') }}"
                         class="text-[10px] uppercase font-black tracking-widest text-secondary hover:text-accent transition-colors font-bold">
                         Lupa Password?
                     </a>
@@ -49,7 +49,7 @@
         <x-auth.footer-link
             text="Belum punya akun?"
             link-text="Daftar Sekarang"
-            :href="route('auth.register')"
+            :href="route($portal['registerRoute'] ?? 'auth.register')"
         />
     </div>
 @endsection

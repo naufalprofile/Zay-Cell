@@ -3,13 +3,13 @@
 @section('content')
     <div class="space-y-6">
         <x-auth.header
-            title="Atur Password Baru"
+            :title="($portal['isAdmin'] ?? false) ? 'Reset Password Admin' : 'Atur Password Baru'"
             subtitle="Silakan buat password baru minimal 6 karakter untuk keamanan akun Anda."
         />
 
         <x-auth.alert />
 
-        <form action="{{ route('auth.reset.post') }}" method="POST" class="space-y-4">
+        <form action="{{ route($portal['resetPostRoute'] ?? 'auth.reset.post') }}" method="POST" class="space-y-4">
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
             <input type="hidden" name="nomor_wa" value="{{ $nomor_wa }}">

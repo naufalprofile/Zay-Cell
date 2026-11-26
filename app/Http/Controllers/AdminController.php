@@ -446,6 +446,12 @@ class AdminController extends Controller
     {
         $pengajuan = PengajuanGadai::findOrFail($id);
 
+        // Bersihkan titik ribuan / karakter non-angka dari input nominal agar selalu tersimpan utuh
+        $nominalBersih = preg_replace('/[^0-9]/', '', (string) $request->input('nominal_pinjaman'));
+        $request->merge([
+            'nominal_pinjaman' => $nominalBersih === '' ? null : (int) $nominalBersih,
+        ]);
+
         $request->validate([
             'nominal_pinjaman' => 'required|numeric|min:0',
             'persentase_bunga' => 'required|integer',
