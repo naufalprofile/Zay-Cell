@@ -23,61 +23,53 @@
             <p class="text-xs text-on-primary-container font-medium">Admin: {{ Auth::user()->nama_lengkap }}</p>
         </div>
 
-        {{-- Grid 3 kolom untuk kartu metrics dengan gap dirampingkan --}}
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        @php
+            $gadaiAktif = $daftarPengajuan->where('status', 'aktif');
+            $gadaiPendapatan = $daftarPengajuan->whereIn('status', ['aktif', 'lunas']);
+            $totalPendapatanBersih = $gadaiPendapatan->sum(function ($item) {
+                return ($item->nominal_pinjaman * ($item->persentase_bunga ?? 0)) / 100;
+            });
+            $totalPendapatanKotor = $gadaiPendapatan->sum(function ($item) {
+                return $item->nominal_pinjaman + (($item->nominal_pinjaman * ($item->persentase_bunga ?? 0)) / 100);
+            });
+        @endphp
 
-            {{-- Kartu Metrics 1: Total Pinjaman Aktif --}}
-            <div class="bg-surface-container-lowest p-4 rounded-xl shadow-[0_20px_40px_rgba(9,20,38,0.02)] flex flex-col justify-between border border-white">
-                {{-- Baris atas: ikon + badge persentase --}}
-                <div class="flex justify-between items-start">
-                    <div class="w-10 h-10 bg-blue-50 text-secondary rounded-xl flex items-center justify-center">
-                        <i class="bi bi-wallet2 text-xl"></i>
-                    </div>
-                    {{-- Badge: total data dinamis --}}
-                    <span class="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-lg">Total</span>
-                </div>
-                {{-- Baris bawah: label + angka besar (dirampingkan mt-6 ke mt-4, text-3xl ke text-2xl) --}}
-                <div class="mt-4">
-                    <p class="text-[10px] font-bold text-on-primary-container uppercase tracking-widest">Total Pinjaman Aktif</p>
-                    <h3 class="text-2xl font-black text-primary mt-0.5">{{ $daftarPengajuan->where('status', 'aktif')->count() }}</h3>
-                </div>
-            </div>
+        {{-- Grid 4 kolom untuk kartu metrics --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <x-admin.metric-card
+                icon="bi-wallet2"
+                badge="Total"
+                badge-class="text-green-600 bg-green-50"
+                icon-wrap-class="bg-blue-50 text-secondary"
+                label="Total Pinjaman Aktif"
+                :value="$gadaiAktif->count()"
+            />
 
-            {{-- Kartu Metrics 2: Total Pendapatan (Bulanan) --}}
-            <div class="bg-surface-container-lowest p-4 rounded-xl shadow-[0_20px_40px_rgba(9,20,38,0.02)] flex flex-col justify-between border border-white">
-                <div class="flex justify-between items-start">
-                    <div class="w-10 h-10 bg-primary-fixed text-primary rounded-xl flex items-center justify-center">
-                        <i class="bi bi-cash-stack text-xl"></i>
-                    </div>
-                    <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg">Bulanan</span>
-                </div>
-                <div class="mt-4">
-                    @php
-                        // Hitung total pendapatan bunga dari gadai aktif bulan ini
-                        $totalPendapatan = $daftarPengajuan->where('status', 'aktif')->sum(function($item) {
-                            return ($item->nominal_pinjaman * ($item->persentase_bunga ?? 10)) / 100;
-                        });
-                    @endphp
-                    <p class="text-[10px] font-bold text-on-primary-container uppercase tracking-widest">Total Pendapatan (Bulanan)</p>
-                    <h3 class="text-2xl font-black text-primary mt-0.5">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</h3>
-                </div>
-            </div>
+            <x-admin.metric-card
+                icon="bi-cash-stack"
+                badge="Bersih (Bunga)"
+                badge-class="text-emerald-600 bg-emerald-50"
+                icon-wrap-class="bg-emerald-50 text-emerald-600"
+                label="Total Pendapatan Bersih"
+                :value="'Rp ' . number_format($totalPendapatanBersih, 0, ',', '.')"
+            />
 
-            {{-- Kartu Metrics 3: Pengajuan Tertunda (latar gelap/primary) --}}
-            <div class="bg-primary p-4 rounded-xl shadow-[0_20px_40px_rgba(9,20,38,0.1)] flex flex-col justify-between">
-                <div class="flex justify-between items-start">
-                    <div class="w-10 h-10 bg-white/10 text-white rounded-xl flex items-center justify-center">
-                        <i class="bi bi-hourglass-split text-xl"></i>
-                    </div>
-                    {{-- Badge prioritas tinggi --}}
-                    <span class="text-[10px] font-bold text-white bg-white/20 px-2 py-0.5 rounded-lg">Prioritas Tinggi</span>
-                </div>
-                <div class="mt-4 text-white">
-                    <p class="text-[10px] font-bold text-primary-fixed-dim uppercase tracking-widest">Pengajuan Tertunda</p>
-                    <h3 class="text-2xl font-black mt-0.5">{{ $daftarPengajuan->where('status', 'menunggu')->count() }}</h3>
-                </div>
-            </div>
+            <x-admin.metric-card
+                icon="bi-graph-up-arrow"
+                badge="Kotor (Tebus)"
+                badge-class="text-blue-600 bg-blue-50"
+                icon-wrap-class="bg-primary-fixed text-primary"
+                label="Total Pendapatan Kotor"
+                :value="'Rp ' . number_format($totalPendapatanKotor, 0, ',', '.')"
+            />
 
+            <x-admin.metric-card
+                icon="bi-hourglass-split"
+                badge="Prioritas Tinggi"
+                label="Pengajuan Tertunda"
+                :value="$daftarPengajuan->where('status', 'menunggu')->count()"
+                :dark="true"
+            />
         </div>
     </section>
 
@@ -100,7 +92,7 @@
 
             {{-- Daftar item pengajuan --}}
             <div class="space-y-3">
-                {{-- [KOMENTAR INDO] Menyaring agar barang berstatus 'lunas' tidak ditampilkan lagi --}}
+                {{-- Menyaring agar barang berstatus 'lunas' tidak ditampilkan di Antrean Pengajuan Baru --}}
                 @forelse($daftarPengajuan->where('status', '!=', 'lunas') as $gadai)
                 {{-- Item Pengajuan Individual: Padding dirampingkan (p-6 menjadi p-4), gap dirampingkan --}}
                 <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-slate-50 flex items-center gap-4 hover:shadow-md transition-all">
